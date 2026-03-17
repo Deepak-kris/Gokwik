@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoKwik — Feature Marketplace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand:           #004b8d;
+      --brand-hover:     #00396b;
+      --brand-light:     #eff7ff;
+      --brand-border:    #b6deff;
+      --text-primary:    #292929;
+      --text-secondary:  #909090;
+      --text-tertiary:   #6d6d6d;
+      --text-disabled:   #aaaaaa;
+      --text-brand:      #004b8d;
+      --bg-page:         #f9f9f9;
+      --bg-card:         #ffffff;
+      --bg-hover:        #f8f8f8;
+      --bg-subtle:       #f5f5f5;
+      --border-card:     #e6e6e6;
+      --border-input:    #b1b1b1;
+      --success-bg:      #d1fbe3;
+      --success-border:  #89ecbc;
+      --success-text:    #008f5d;
+      --warning-bg:      #ffeccc;
+      --warning-text:    #e46f00;
+      --danger-bg:       #ffebe7;
+      --danger-text:     #d31510;
+      --sidebar-width:   240px;
+      --header-height:   48px;
+      --radius-s:        4px;
+      --radius-m:        6px;
+      --radius-l:        8px;
+      --shadow-card:     0 1px 2px rgba(0,0,0,0.06);
+      --shadow-dropdown: 0 4px 12px rgba(0,0,0,0.12);
+      --shadow-modal:    0 8px 24px rgba(0,0,0,0.14);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 14px;
+      min-width: 1440px;
+    }
+
+    /* ── SCREEN MANAGEMENT ─────────────────────────────── */
+    .screen { display: none; }
+    .screen.active { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ── HEADER ────────────────────────────────────────── */
+    .app-header {
+      height: var(--header-height);
+      background: #fff;
+      border-bottom: 1px solid var(--border-card);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .logo-mark {
+      width: 28px; height: 28px;
+      background: var(--brand);
+      border-radius: var(--radius-m);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .breadcrumb {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; color: var(--text-secondary);
+    }
+    .breadcrumb span.current { color: var(--text-primary); font-weight: 500; }
+    .breadcrumb-sep { color: var(--text-disabled); }
+    .header-right {
+      margin-left: auto; display: flex; align-items: center; gap: 12px;
+    }
+    .toggle-pill {
+      display: flex; border: 1px solid var(--border-card);
+      border-radius: var(--radius-m); overflow: hidden; font-size: 12px; font-weight: 500;
+    }
+    .toggle-pill span {
+      padding: 4px 10px; cursor: pointer; color: var(--text-secondary);
+    }
+    .toggle-pill span.active {
+      background: var(--brand); color: #fff;
+    }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--brand-light); border: 1px solid var(--brand-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600; color: var(--brand);
+    }
+
+    /* ── SHELL ─────────────────────────────────────────── */
+    .shell-body { display: flex; flex: 1; }
+
+    /* ── SIDEBAR ───────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: #fff;
+      border-right: 1px solid var(--border-card);
+      display: flex;
+      flex-direction: column;
+      padding: 8px 0;
+      flex-shrink: 0;
+    }
+    .nav-section-label {
+      font-size: 10px; font-weight: 600;
+      color: var(--text-disabled);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 12px 16px 6px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 16px; font-size: 13px; color: var(--text-secondary);
+      cursor: pointer; border-radius: 0; transition: background 0.15s;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-item.active {
+      background: var(--brand-light); color: var(--brand); font-weight: 500;
+    }
+    .nav-item.active svg { color: var(--brand); }
+    .nav-badge {
+      margin-left: auto; background: var(--brand);
+      color: #fff; font-size: 10px; font-weight: 600;
+      border-radius: 100px; padding: 1px 6px;
+    }
+
+    /* ── MAIN CONTENT ──────────────────────────────────── */
+    main { flex: 1; padding: 24px; background: var(--bg-page); min-width: 0; overflow-y: auto; }
+
+    /* ── PAGE HEADER ───────────────────────────────────── */
+    .page-header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .page-title { font-size: 20px; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+    .page-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+    /* ── BUTTONS ───────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 32px; padding: 0 14px;
+      font-size: 13px; font-weight: 500;
+      border-radius: var(--radius-m);
+      border: none; cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-secondary { background: #fff; color: var(--text-primary); border: 1px solid var(--border-card); }
+    .btn-secondary:hover { background: var(--bg-hover); }
+    .btn-ghost { background: transparent; color: var(--brand); }
+    .btn-ghost:hover { background: var(--brand-light); }
+    .btn-lg {
+      height: 40px; padding: 0 20px; font-size: 14px; font-weight: 600;
+    }
+    .btn-sm { height: 24px; padding: 0 10px; font-size: 12px; }
+
+    /* ── TAGS / BADGES ─────────────────────────────────── */
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 500;
+      border-radius: var(--radius-round);
+      padding: 2px 8px;
+    }
+    .tag-blue   { background: #e2f4ff; color: #0265dc; }
+    .tag-green  { background: var(--success-bg); color: var(--success-text); }
+    .tag-orange { background: var(--warning-bg); color: var(--warning-text); }
+    .tag-gray   { background: var(--bg-subtle); color: var(--text-tertiary); }
+    .tag-brand  { background: var(--brand-light); color: var(--brand); }
+    .tag-purple { background: #f6ebff; color: #7326d3; }
+
+    /* ── DIVIDER ───────────────────────────────────────── */
+    .divider { border: none; border-top: 1px solid var(--border-card); }
+
+    /* ── CARD ──────────────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-l);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ── STARS ─────────────────────────────────────────── */
+    .stars { display: flex; align-items: center; gap: 2px; }
+    .star-filled { color: #f9e136; }
+    .star-empty  { color: #e6e6e6; }
+
+    /* ══════════════════════════════════════════════════════
+       SCREEN 1 — FEATURE MARKETPLACE
+    ══════════════════════════════════════════════════════ */
+    .filter-bar {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+    }
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid var(--border-input);
+      border-radius: var(--radius-m); padding: 0 12px;
+      height: 32px; flex: 0 0 260px;
+    }
+    .search-box input {
+      border: none; outline: none; font-size: 13px;
+      color: var(--text-primary); font-family: 'Inter', sans-serif;
+      background: transparent; width: 100%;
+    }
+    .search-box input::placeholder { color: var(--text-disabled); }
+    .filter-select {
+      height: 32px; border: 1px solid var(--border-card);
+      border-radius: var(--radius-m);
+      background: #fff; padding: 0 12px;
+      font-size: 13px; color: var(--text-primary);
+      font-family: 'Inter', sans-serif; outline: none; cursor: pointer;
+    }
+    .tab-row {
+      display: flex; gap: 0;
+      border-bottom: 1px solid var(--border-card);
+      margin-bottom: 24px;
+    }
+    .tab {
+      padding: 10px 16px; font-size: 13px; font-weight: 500;
+      color: var(--text-secondary); cursor: pointer;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab:hover { color: var(--text-primary); }
+    .tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-l);
+      padding: 20px;
+      cursor: pointer;
+      transition: box-shadow 0.18s, border-color 0.18s, transform 0.18s;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .feature-card:hover {
+      box-shadow: 0 4px 16px rgba(0,75,141,0.10);
+      border-color: var(--brand-border);
+      transform: translateY(-1px);
+    }
+    .feature-card-header {
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .feature-icon-wrap {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-l);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .feature-card-meta { flex: 1; }
+    .feature-title {
+      font-size: 14px; font-weight: 600; color: var(--text-primary); line-height: 1.3;
+    }
+    .feature-subtitle {
+      font-size: 12px; color: var(--text-secondary); margin-top: 2px;
+    }
+    .feature-desc {
+      font-size: 13px; color: var(--text-tertiary); line-height: 1.55;
+    }
+    .feature-stats {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 12px; color: var(--text-secondary);
+    }
+    .feature-card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 12px; border-top: 1px solid var(--border-card);
+    }
+    .stat-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border-input); }
+
+    /* ══════════════════════════════════════════════════════
+       SCREEN 2 — FEATURE DETAIL
+    ══════════════════════════════════════════════════════ */
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; color: var(--text-secondary);
+      cursor: pointer; margin-bottom: 20px;
+      padding: 4px 0;
+    }
+    .back-btn:hover { color: var(--brand); }
+    .detail-hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-l);
+      padding: 32px;
+      margin-bottom: 24px;
+      display: flex; gap: 32px; align-items: flex-start;
+    }
+    .detail-hero-icon {
+      width: 72px; height: 72px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .detail-hero-content { flex: 1; }
+    .detail-hero-title {
+      font-size: 22px; font-weight: 700;
+      color: var(--text-primary); line-height: 1.3;
+    }
+    .detail-hero-sub {
+      font-size: 14px; color: var(--text-secondary); margin-top: 6px; line-height: 1.5;
+    }
+    .detail-hero-tags {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+    }
+    .detail-hero-right {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+      flex-shrink: 0; min-width: 180px;
+    }
+    .metric-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-m);
+      padding: 10px 16px;
+      text-align: center;
+    }
+    .metric-val {
+      font-size: 20px; font-weight: 700; color: var(--brand);
+    }
+    .metric-lbl {
+      font-size: 11px; color: var(--text-secondary); margin-top: 2px;
+    }
+
+    .detail-body {
+      display: grid; grid-template-columns: 1fr 320px; gap: 24px;
+    }
+    .detail-main { display: flex; flex-direction: column; gap: 16px; }
+    .detail-section {
+      background: var(--bg-card); border: 1px solid var(--border-card);
+      border-radius: var(--radius-l); padding: 24px;
+    }
+    .section-title {
+      font-size: 14px; font-weight: 600; color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+    .outcome-list { display: flex; flex-direction: column; gap: 10px; }
+    .outcome-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 13px; color: var(--text-tertiary); line-height: 1.5;
+    }
+    .outcome-check {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--success-bg); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .review-item {
+      padding: 14px 0; border-bottom: 1px solid var(--border-card);
+    }
+    .review-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .review-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .reviewer-name { font-size: 13px; font-weight: 500; }
+    .review-text { font-size: 13px; color: var(--text-tertiary); line-height: 1.55; }
+
+    /* Sticky CTA panel */
+    .detail-sidebar { display: flex; flex-direction: column; gap: 16px; }
+    .sticky-cta-card {
+      background: var(--bg-card); border: 1px solid var(--border-card);
+      border-radius: var(--radius-l); padding: 24px;
+      position: sticky; top: 72px;
+    }
+    .cta-price {
+      font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;
+    }
+    .cta-free { color: var(--success-text); }
+    .cta-subtitle {
+      font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;
+    }
+    .trust-list { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .trust-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--text-tertiary);
+    }
+
+    /* ══════════════════════════════════════════════════════
+       SCREEN 3 — ENROLL / SETUP FLOW
+    ══════════════════════════════════════════════════════ */
+    .flow-layout {
+      max-width: 680px; margin: 0 auto;
+    }
+    .progress-wrap { margin-bottom: 32px; }
+    .progress-steps {
+      display: flex; align-items: center; gap: 0;
+    }
+    .step-item {
+      display: flex; align-items: center; gap: 8px; flex: 1;
+    }
+    .step-circle {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600;
+      flex-shrink: 0;
+    }
+    .step-circle.done {
+      background: var(--brand); color: #fff;
+    }
+    .step-circle.active {
+      background: var(--brand); color: #fff;
+      box-shadow: 0 0 0 3px rgba(0,75,141,0.18);
+    }
+    .step-circle.pending {
+      background: var(--bg-subtle); color: var(--text-disabled);
+      border: 1px solid var(--border-card);
+    }
+    .step-label {
+      font-size: 12px; color: var(--text-secondary); font-weight: 500;
+    }
+    .step-label.active { color: var(--brand); font-weight: 600; }
+    .step-connector {
+      flex: 1; height: 1px; background: var(--border-card);
+      margin: 0 8px;
+    }
+    .step-connector.done { background: var(--brand); }
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-l);
+      padding: 32px;
+    }
+    .form-section-title {
+      font-size: 16px; font-weight: 600; color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .form-section-sub {
+      font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block; font-size: 12px; font-weight: 500;
+      color: var(--text-primary); margin-bottom: 6px;
+    }
+    .form-label .required { color: #d31510; margin-left: 2px; }
+    .form-input {
+      width: 100%; height: 36px;
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-m);
+      padding: 0 12px;
+      font-size: 13px; font-family: 'Inter', sans-serif;
+      color: var(--text-primary); outline: none; background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(0,75,141,0.14);
+    }
+    .form-input::placeholder { color: var(--text-disabled); }
+    .form-select {
+      width: 100%; height: 36px;
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-m);
+      padding: 0 12px;
+      font-size: 13px; font-family: 'Inter', sans-serif;
+      color: var(--text-primary); outline: none; background: #fff; cursor: pointer;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .radio-group { display: flex; flex-direction: column; gap: 10px; }
+    .radio-option {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px;
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-m);
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .radio-option.selected {
+      border-color: var(--brand); background: var(--brand-light);
+    }
+    .radio-dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid var(--border-input);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .radio-option.selected .radio-dot {
+      border-color: var(--brand);
+    }
+    .radio-option.selected .radio-dot::after {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%; background: var(--brand);
+    }
+    .radio-option-label { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .radio-option-sub { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+    .trust-banner {
+      background: var(--brand-light);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-m);
+      padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      margin-top: 24px;
+    }
+    .trust-banner-text { font-size: 12px; color: var(--brand); line-height: 1.5; }
+    .form-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 24px; padding-top: 20px;
+      border-top: 1px solid var(--border-card);
+    }
+
+    /* ══════════════════════════════════════════════════════
+       SCREEN 4 — SUCCESS
+    ══════════════════════════════════════════════════════ */
+    .success-center {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: calc(100vh - var(--header-height));
+      text-align: center; padding: 48px 24px;
+    }
+    .success-icon-wrap {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: var(--success-bg);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes scaleIn {
+      from { transform: scale(0.4); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+    .success-title {
+      font-size: 26px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px;
+    }
+    .success-sub {
+      font-size: 15px; color: var(--text-secondary); max-width: 440px;
+      line-height: 1.6; margin-bottom: 32px;
+    }
+    .success-card-row {
+      display: flex; gap: 16px; justify-content: center; margin-bottom: 32px;
+    }
+    .success-stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-l);
+      padding: 20px 28px;
+      min-width: 160px;
+    }
+    .success-stat-val {
+      font-size: 22px; font-weight: 700; color: var(--brand);
+    }
+    .success-stat-lbl {
+      font-size: 12px; color: var(--text-secondary); margin-top: 2px;
+    }
+    .success-next-steps {
+      display: flex; gap: 12px; justify-content: center;
+    }
+    .confetti-bar {
+      width: 100%; height: 4px;
+      background: linear-gradient(90deg, #004b8d 0%, #028df5 33%, #44bf8d 66%, #f9e136 100%);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 1 — FEATURE MARKETPLACE
+════════════════════════════════════════════════════════ -->
+<div class="screen active" id="screen-1">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="logo-mark">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z" fill="#ffffff"/></svg>
+    </div>
+    <div class="breadcrumb">
+      <span>GoKwik</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="current">Feature Marketplace</span>
+    </div>
+    <div class="header-right">
+      <div class="toggle-pill">
+        <span class="active">Live</span>
+        <span>Test</span>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="color:var(--text-secondary)"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="avatar">AK</div>
+    </div>
+  </header>
+
+  <div class="shell-body">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Analytics
+      </div>
+      <div class="nav-section-label">Commerce</div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Orders
+      </div>
+      <div class="nav-item active">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Feature Marketplace
+        <span class="nav-badge">12</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Customers
+      </div>
+      <div class="nav-section-label">Configuration</div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M20 12h2M2 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>
+        Settings
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+      <div class="page-header">
+        <div>
+          <div class="page-title">Feature Marketplace</div>
+          <div class="page-subtitle">Discover and enable powerful checkout optimisation features for your store</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Filter
+          </button>
+          <button class="btn btn-primary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Request Feature
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search features..." />
+        </div>
+        <select class="filter-select">
+          <option>All Categories</option>
+          <option>Checkout</option>
+          <option>Payments</option>
+          <option>Retention</option>
+        </select>
+        <select class="filter-select">
+          <option>Sort: Popular</option>
+          <option>Sort: Newest</option>
+          <option>Sort: Rating</option>
+        </select>
+        <div style="margin-left:auto;font-size:12px;color:var(--text-secondary);">Showing <strong style="color:var(--text-primary)">12</strong> features</div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-row">
+        <div class="tab active">All Features</div>
+        <div class="tab">Checkout</div>
+        <div class="tab">Payments</div>
+        <div class="tab">Retention</div>
+        <div class="tab">Enabled (3)</div>
+      </div>
+
+      <!-- Feature Grid -->
+      <div class="feature-grid">
+
+        <!-- Card 1 — Smart OTP -->
+        <div class="feature-card" onclick="goTo(2)">
+          <div class="feature-card-header">
+            <div class="feature-icon-wrap" style="background:#eff7ff;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#004b8d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1" fill="#004b8d"/></svg>
+            </div>
+            <div class="feature-card-meta">
+              <div class="feature-title">Smart OTP Login</div>
+              <div class="feature-subtitle">Authentication &amp; Security</div>
+            </div>
+          </div>
+          <div class="feature-desc">
+            Reduce login friction with intelligent OTP auto-fill, increasing checkout completion by up to 34%.
+          </div>
+          <div class="feature-stats">
+            <div class="stars">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136" class="star-filled"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136" class="star-filled"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136" class="star-filled"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136" class="star-filled"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#e6e6e6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <span>4.8</span>
+            <div class="stat-dot"></div>
+            <span>2,400+ merchants</span>
+          </div>
+          <div class="feature-card-footer">
+            <div style="display:flex;gap:6px;">
+              <span class="tag tag-green">Free</span>
+              <span class="tag tag-brand">Popular</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); goTo(2)">Enable</button>
+          </div>
+        </div>
+
+        <!-- Card 2 — COD Intelligence -->
+        <div class="feature-card" onclick="goTo(2)">
+          <div class="feature-card-header">
+            <div class="feature-icon-wrap" style="background:#fff7ed;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e46f00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+            <div class="feature-card-meta">
+              <div class="feature-title">COD Intelligence</div>
+              <div class="feature-subtitle">Payments Optimisation</div>
+            </div>
+          </div>
+          <div class="feature-desc">
+            Predict and reduce cash-on-delivery RTO risk with AI scoring. Show/hide COD based on buyer intent.
+          </div>
+          <div class="feature-stats">
+            <div class="stars">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <span>4.9</span>
+            <div class="stat-dot"></div>
+            <span>1,850+ merchants</span>
+          </div>
+          <div class="feature-card-footer">
+            <div style="display:flex;gap:6px;">
+              <span class="tag tag-orange">Pro</span>
+              <span class="tag tag-purple">AI-Powered</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); goTo(2)">Enable</button>
+          </div>
+        </div>
+
+        <!-- Card 3 — Address Intelligence -->
+        <div class="feature-card" onclick="goTo(2)">
+          <div class="feature-card-header">
+            <div class="feature-icon-wrap" style="background:#f6ebff;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7326d3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="feature-card-meta">
+              <div class="feature-title">Address Intelligence</div>
+              <div class="feature-subtitle">Checkout UX</div>
+            </div>
+          </div>
+          <div class="feature-desc">
+            Auto-complete addresses with pin-code intelligence and historical buyer data — 3x faster form fill.
+          </div>
+          <div class="feature-stats">
+            <div class="stars">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#e6e6e6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <span>4.7</span>
+            <div class="stat-dot"></div>
+            <span>3,100+ merchants</span>
+          </div>
+          <div class="feature-card-footer">
+            <div style="display:flex;gap:6px;">
+              <span class="tag tag-green">Free</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); goTo(2)">Enable</button>
+          </div>
+        </div>
+
+        <!-- Card 4 — Prepaid Nudge -->
+        <div class="feature-card" onclick="goTo(2)">
+          <div class="feature-card-header">
+            <div class="feature-icon-wrap" style="background:#d1fbe3;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#008f5d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <div class="feature-card-meta">
+              <div class="feature-title">Prepaid Conversion Nudge</div>
+              <div class="feature-subtitle">Conversion Booster</div>
+            </div>
+          </div>
+          <div class="feature-desc">
+            Dynamically offer cashback or discounts to COD users to switch to prepaid — reduces RTO by 28%.
+          </div>
+          <div class="feature-stats">
+            <div class="stars">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#e6e6e6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <span>4.6</span>
+            <div class="stat-dot"></div>
+            <span>980+ merchants</span>
+          </div>
+          <div class="feature-card-footer">
+            <div style="display:flex;gap:6px;">
+              <span class="tag tag-orange">Pro</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); goTo(2)">Enable</button>
+          </div>
+        </div>
+
+        <!-- Card 5 — One-Click Reorder -->
+        <div class="feature-card" onclick="goTo(2)">
+          <div class="feature-card-header">
+            <div class="feature-icon-wrap" style="background:#e2f4ff;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0265dc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+            </div>
+            <div class="feature-card-meta">
+              <div class="feature-title">One-Click Reorder</div>
+              <div class="feature-subtitle">Retention</div>
+            </div>
+          </div>
+          <div class="feature-desc">
+            Let repeat buyers reorder with a single tap using saved preferences, payment &amp; address data.
+          </div>
+          <div class="feature-stats">
+            <div class="stars">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#e6e6e6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <span>4.5</span>
+            <div class="stat-dot"></div>
+            <span>1,200+ merchants</span>
+          </div>
+          <div class="feature-card-footer">
+            <div style="display:flex;gap:6px;">
+              <span class="tag tag-green">Free</span>
+              <span class="tag tag-brand">New</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); goTo(2)">Enable</button>
+          </div>
+        </div>
+
+        <!-- Card 6 — Offer Engine -->
+        <div class="feature-card" onclick="goTo(2)">
+          <div class="feature-card-header">
+            <div class="feature-icon-wrap" style="background:#fef7cd;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d7b300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            </div>
+            <div class="feature-card-meta">
+              <div class="feature-title">Smart Offer Engine</div>
+              <div class="feature-subtitle">Revenue Growth</div>
+            </div>
+          </div>
+          <div class="feature-desc">
+            Personalise coupon discovery at checkout — surface the best offer for each buyer automatically.
+          </div>
+          <div class="feature-stats">
+            <div class="stars">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <span>5.0</span>
+            <div class="stat-dot"></div>
+            <span>680+ merchants</span>
+          </div>
+          <div class="feature-card-footer">
+            <div style="display:flex;gap:6px;">
+              <span class="tag tag-orange">Pro</span>
+              <span class="tag tag-purple">AI-Powered</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); goTo(2)">Enable</button>
+          </div>
+        </div>
+
+      </div><!-- /feature-grid -->
+    </main>
+  </div><!-- /shell-body -->
+</div><!-- /screen-1 -->
+
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 2 — FEATURE DETAIL
+════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-2">
+  <header class="app-header">
+    <div class="logo-mark">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z" fill="#ffffff"/></svg>
+    </div>
+    <div class="breadcrumb">
+      <span>GoKwik</span>
+      <span class="breadcrumb-sep">/</span>
+      <span style="cursor:pointer;color:var(--text-secondary)" onclick="goTo(1)">Feature Marketplace</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="current">Smart OTP Login</span>
+    </div>
+    <div class="header-right">
+      <div class="toggle-pill">
+        <span class="active">Live</span>
+        <span>Test</span>
+      </div>
+      <div class="avatar">AK</div>
+    </div>
+  </header>
+
+  <div class="shell-body">
+    <nav class="sidebar">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Analytics
+      </div>
+      <div class="nav-section-label">Commerce</div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Orders
+      </div>
+      <div class="nav-item active">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Feature Marketplace
+        <span class="nav-badge">12</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Customers
+      </div>
+      <div class="nav-section-label">Configuration</div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M20 12h2M2 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>
+        Settings
+      </div>
+    </nav>
+
+    <main>
+      <div class="back-btn" onclick="goTo(1)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to Marketplace
+      </div>
+
+      <!-- Hero Section -->
+      <div class="detail-hero">
+        <div class="detail-hero-icon" style="background:#eff7ff; width:72px; height:72px;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#004b8d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1" fill="#004b8d"/></svg>
+        </div>
+        <div class="detail-hero-content">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <div class="detail-hero-title">Smart OTP Login</div>
+            <span class="tag tag-green">Free</span>
+            <span class="tag tag-brand">Popular</span>
+          </div>
+          <div class="detail-hero-sub">
+            Reduce login friction with intelligent OTP auto-fill technology. Smart OTP uses device signals and buyer history to pre-authenticate users, increasing checkout completion by up to 34% and cutting drop-offs at the login step.
+          </div>
+          <div class="detail-hero-tags">
+            <span class="tag tag-gray">Authentication</span>
+            <span class="tag tag-gray">Security</span>
+            <span class="tag tag-gray">UX Optimisation</span>
+            <span class="tag tag-gray">Checkout</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;margin-top:14px;">
+            <div class="stars">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#e6e6e6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <span style="font-size:13px;font-weight:600;color:var(--text-primary)">4.8</span>
+            <span style="font-size:13px;color:var(--text-secondary)">2,400+ merchants using this</span>
+          </div>
+        </div>
+        <div class="detail-hero-right">
+          <div style="display:flex;gap:12px;">
+            <div class="metric-box">
+              <div class="metric-val">+34%</div>
+              <div class="metric-lbl">Checkout Rate</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">2.1s</div>
+              <div class="metric-lbl">Avg. Login Time</div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-lg" style="width:100%;" onclick="goTo(3)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>
+            Enable Feature
+          </button>
+          <button class="btn btn-secondary" style="width:100%;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+            View Docs
+          </button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="detail-body">
+        <div class="detail-main">
+
+          <!-- Outcomes -->
+          <div class="detail-section">
+            <div class="section-title">What you get</div>
+            <div class="outcome-list">
+              <div class="outcome-item">
+                <div class="outcome-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#008f5d" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                Intelligent OTP auto-fill using device trust signals — reduces manual entry for returning buyers
+              </div>
+              <div class="outcome-item">
+                <div class="outcome-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#008f5d" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                WhatsApp OTP fallback for buyers who miss SMS — 2x higher delivery success rate
+              </div>
+              <div class="outcome-item">
+                <div class="outcome-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#008f5d" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                Biometric login support for mobile checkout — one-touch authentication
+              </div>
+              <div class="outcome-item">
+                <div class="outcome-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#008f5d" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                Real-time fraud detection integrated into authentication layer — zero extra setup
+              </div>
+              <div class="outcome-item">
+                <div class="outcome-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#008f5d" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                Dashboard analytics: login success rate, OTP delivery, drop-off tracking by device type
+              </div>
+            </div>
+          </div>
+
+          <!-- Reviews -->
+          <div class="detail-section">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <div class="section-title" style="margin-bottom:0">Merchant Reviews</div>
+              <span style="font-size:12px;color:var(--brand);cursor:pointer;font-weight:500;">See all 847 reviews</span>
+            </div>
+            <div class="review-item">
+              <div class="review-header">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:28px;height:28px;border-radius:50%;background:#eff7ff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--brand)">BH</div>
+                  <div>
+                    <div class="reviewer-name">Bewakoof.com</div>
+                    <div style="font-size:11px;color:var(--text-secondary)">Fashion &amp; Lifestyle · Enabled 6 months ago</div>
+                  </div>
+                </div>
+                <div class="stars">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+              </div>
+              <div class="review-text">Login drop-off went from 22% to just 6% in the first month. The WhatsApp OTP fallback alone was a game-changer for our non-metro customers.</div>
+            </div>
+            <div class="review-item">
+              <div class="review-header">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:28px;height:28px;border-radius:50%;background:#d1fbe3;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#008f5d">MC</div>
+                  <div>
+                    <div class="reviewer-name">Mamaearth</div>
+                    <div style="font-size:11px;color:var(--text-secondary)">D2C Beauty · Enabled 1 year ago</div>
+                  </div>
+                </div>
+                <div class="stars">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#f9e136"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#e6e6e6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+              </div>
+              <div class="review-text">Setup took under 10 minutes. The integration was seamless and our tech team had no complaints. Seeing ~28% improvement in returning buyer checkout completion.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Sidebar -->
+        <div class="detail-sidebar">
+          <div class="sticky-cta-card">
+            <div class="cta-price cta-free">Free Forever</div>
+            <div class="cta-subtitle">No additional charges — included in all GoKwik plans</div>
+            <button class="btn btn-primary btn-lg" style="width:100%;" onclick="goTo(3)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>
+              Enable Feature
+            </button>
+            <button class="btn btn-secondary" style="width:100%;margin-top:8px;">Schedule a Demo</button>
+            <hr class="divider" style="margin:16px 0;">
+            <div class="trust-list">
+              <div class="trust-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success-text)" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>
+                2,400+ merchants enabled
+              </div>
+              <div class="trust-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success-text)" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>
+                Setup in under 10 minutes
+              </div>
+              <div class="trust-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success-text)" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>
+                No developer needed
+              </div>
+              <div class="trust-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success-text)" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>
+                PCI-DSS compliant
+              </div>
+              <div class="trust-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success-text)" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>
+                24/7 GoKwik support
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div><!-- /screen-2 -->
+
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 3 — ENABLE / SETUP FLOW
+════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-3">
+  <header class="app-header">
+    <div class="logo-mark">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z" fill="#ffffff"/></svg>
+    </div>
+    <div class="breadcrumb">
+      <span>GoKwik</span>
+      <span class="breadcrumb-sep">/</span>
+      <span style="cursor:pointer;color:var(--text-secondary)" onclick="goTo(1)">Marketplace</span>
+      <span class="breadcrumb-sep">/</span>
+      <span style="cursor:pointer;color:var(--text-secondary)" onclick="goTo(2)">Smart OTP Login</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="current">Setup</span>
+    </div>
+    <div class="header-right">
+      <div class="toggle-pill">
+        <span class="active">Live</span>
+        <span>Test</span>
+      </div>
+      <div class="avatar">AK</div>
+    </div>
+  </header>
+
+  <div class="shell-body">
+    <nav class="sidebar">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Analytics
+      </div>
+      <div class="nav-section-label">Commerce</div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Orders
+      </div>
+      <div class="nav-item active">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Feature Marketplace
+        <span class="nav-badge">12</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Customers
+      </div>
+      <div class="nav-section-label">Configuration</div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M20 12h2M2 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/></svg>
+        Settings
+      </div>
+    </nav>
+
+    <main>
+      <div class="flow-layout">
+        <div class="back-btn" onclick="goTo(2)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to Feature Details
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="progress-wrap">
+          <div class="progress-steps">
+            <div class="step-item">
+              <div class="step-circle done">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div>
+                <div class="step-label active">Basic Config</div>
+              </div>
+            </div>
+            <div class="step-connector done"></div>
+            <div class="step-item">
+              <div class="step-circle active">2</div>
+              <div>
+                <div class="step-label active">OTP Settings</div>
+              </div>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-item">
+              <div class="step-circle pending">3</div>
+              <div>
+                <div class="step-label">Review &amp; Activate</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <div style="height:4px;background:var(--border-card);border-radius:100px;overflow:hidden;">
+              <div style="width:60%;height:100%;background:var(--brand);border-radius:100px;transition:width 0.3s;"></div>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">Step 2 of 3 — Almost there!</div>
+          </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="form-card">
+          <div class="form-section-title">OTP Delivery Settings</div>
+          <div class="form-section-sub">Configure how Smart OTP authenticates your buyers at checkout</div>
+
+          <div class="form-group">
+            <label class="form-label">OTP Delivery Channel <span class="required">*</span></label>
+            <div class="radio-group">
+              <div class="radio-option selected">
+                <div class="radio-dot"></div>
+                <div>
+                  <div class="radio-option-label">SMS + WhatsApp (Recommended)</div>
+                  <div class="radio-option-sub">Send via SMS first, fall back to WhatsApp automatically — highest success rate</div>
+                </div>
+                <span class="tag tag-green" style="margin-left:auto">Best</span>
+              </div>
+              <div class="radio-option">
+                <div class="radio-dot"></div>
+                <div>
+                  <div class="radio-option-label">SMS Only</div>
+                  <div class="radio-option-sub">Standard OTP delivery via SMS</div>
+                </div>
+              </div>
+              <div class="radio-option">
+                <div class="radio-dot"></div>
+                <div>
+                  <div class="radio-option-label">WhatsApp Only</div>
+                  <div class="radio-option-sub">Ideal for users who prefer messaging apps</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">OTP Expiry <span class="required">*</span></label>
+              <select class="form-select">
+                <option>3 minutes</option>
+                <option selected>5 minutes</option>
+                <option>10 minutes</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Max Retry Attempts</label>
+              <select class="form-select">
+                <option>2 attempts</option>
+                <option selected>3 attempts</option>
+                <option>5 attempts</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:20px;">
+            <label class="form-label">Custom OTP Message Template</label>
+            <input class="form-input" type="text" value="Your {brand_name} checkout code is {otp}. Valid for {expiry} mins." />
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Use {otp}, {brand_name}, {expiry} as dynamic variables</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Auto-read OTP (Android)</label>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:36px;height:20px;background:var(--brand);border-radius:100px;position:relative;cursor:pointer;flex-shrink:0;">
+                <div style="width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;top:2px;right:2px;transition:right 0.2s;"></div>
+              </div>
+              <span style="font-size:13px;color:var(--text-tertiary)">Automatically read and fill OTP on Android devices</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Enable Biometric Login</label>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:36px;height:20px;background:var(--brand);border-radius:100px;position:relative;cursor:pointer;flex-shrink:0;">
+                <div style="width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;top:2px;right:2px;"></div>
+              </div>
+              <span style="font-size:13px;color:var(--text-tertiary)">Allow Face ID / fingerprint for returning buyers on supported devices</span>
+            </div>
+          </div>
+
+          <!-- Trust banner -->
+          <div class="trust-banner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div class="trust-banner-text">
+              <strong>PCI-DSS Compliant · ISO 27001 Certified</strong><br/>
+              All OTP data is encrypted in transit. GoKwik never stores your buyers' OTPs.
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <button class="btn btn-secondary" onclick="goTo(2)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+              Back
+            </button>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-secondary">Save as Draft</button>
+              <button class="btn btn-primary btn-lg" onclick="goTo(4)">
+                Activate Feature
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div><!-- /form-card -->
+
+      </div><!-- /flow-layout -->
+    </main>
+  </div>
+</div><!-- /screen-3 -->
+
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 4 — SUCCESS
+════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-4">
+  <div class="confetti-bar"></div>
+  <header class="app-header">
+    <div class="logo-mark">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z" fill="#ffffff"/></svg>
+    </div>
+    <div class="breadcrumb">
+      <span>GoKwik</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="current">Feature Marketplace</span>
+    </div>
+    <div class="header-right">
+      <div class="toggle-pill">
+        <span class="active">Live</span>
+        <span>Test</span>
+      </div>
+      <div class="avatar">AK</div>
+    </div>
+  </header>
+
+  <main style="flex:1; background:var(--bg-page); display:flex; align-items:center; justify-content:center;">
+    <div style="text-align:center; max-width:560px; padding:48px 24px;">
+
+      <div class="success-icon-wrap">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--success-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+      </div>
+
+      <span class="tag tag-green" style="margin-bottom:16px;display:inline-flex;font-size:12px;padding:4px 12px;">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="margin-right:4px"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        Feature is now LIVE
+      </span>
+
+      <div class="success-title" style="margin-top:8px;">Smart OTP Login Activated!</div>
+      <div class="success-sub">
+        Your checkout is now powered by intelligent OTP authentication. Buyers will experience faster login, and you'll see the impact in your analytics within 24 hours.
+      </div>
+
+      <!-- Stats Row -->
+      <div class="success-card-row">
+        <div class="success-stat-card">
+          <div class="success-stat-val">+34%</div>
+          <div class="success-stat-lbl">Expected checkout lift</div>
+        </div>
+        <div class="success-stat-card">
+          <div class="success-stat-val">2,401</div>
+          <div class="success-stat-lbl">Merchants now using this</div>
+        </div>
+        <div class="success-stat-card">
+          <div class="success-stat-val">Live</div>
+          <div class="success-stat-lbl">Feature status</div>
+        </div>
+      </div>
+
+      <!-- What's Next -->
+      <div style="background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-l);padding:20px 24px;text-align:left;margin-bottom:28px;">
+        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:12px;">What happens next</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--brand-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span style="font-size:11px;font-weight:700;color:var(--brand);">1</span>
+            </div>
+            <span style="font-size:13px;color:var(--text-tertiary);line-height:1.5;">Smart OTP is live on your checkout — no code changes needed</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--brand-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span style="font-size:11px;font-weight:700;color:var(--brand);">2</span>
+            </div>
+            <span style="font-size:13px;color:var(--text-tertiary);line-height:1.5;">Analytics dashboard will show OTP delivery rate & conversion impact in 24h</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--brand-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span style="font-size:11px;font-weight:700;color:var(--brand);">3</span>
+            </div>
+            <span style="font-size:13px;color:var(--text-tertiary);line-height:1.5;">Your GoKwik account manager will reach out to review results in 7 days</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTAs -->
+      <div class="success-next-steps">
+        <button class="btn btn-primary btn-lg" onclick="goTo(1)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          View Analytics
+        </button>
+        <button class="btn btn-secondary btn-lg" onclick="goTo(1)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          Explore More Features
+        </button>
+      </div>
+    </div>
+  </main>
+</div><!-- /screen-4 -->
+
+
+<!-- ── SCREEN NAVIGATOR ──────────────────────────────── -->
+<div style="position:fixed;bottom:24px;right:24px;display:flex;gap:8px;z-index:999;background:#fff;border:1px solid var(--border-card);border-radius:var(--radius-l);padding:8px 12px;box-shadow:var(--shadow-dropdown);align-items:center;">
+  <span style="font-size:11px;font-weight:600;color:var(--text-secondary);margin-right:4px;">SCREENS</span>
+  <button onclick="goTo(1)" id="nav-1" class="btn btn-secondary btn-sm" style="font-size:11px;">1 · List</button>
+  <button onclick="goTo(2)" id="nav-2" class="btn btn-secondary btn-sm" style="font-size:11px;">2 · Detail</button>
+  <button onclick="goTo(3)" id="nav-3" class="btn btn-secondary btn-sm" style="font-size:11px;">3 · Setup</button>
+  <button onclick="goTo(4)" id="nav-4" class="btn btn-secondary btn-sm" style="font-size:11px;">4 · Success</button>
+</div>
+
+<script>
+  function goTo(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + n).classList.add('active');
+    // update nav buttons
+    for (let i = 1; i <= 4; i++) {
+      const btn = document.getElementById('nav-' + i);
+      if (i === n) {
+        btn.style.background = '#004b8d';
+        btn.style.color = '#fff';
+        btn.style.borderColor = '#004b8d';
+      } else {
+        btn.style.background = '#fff';
+        btn.style.color = '#292929';
+        btn.style.borderColor = '#e6e6e6';
+      }
+    }
+    window.scrollTo(0,0);
+  }
+  // Init first button
+  goTo(1);
+
+  // Radio selection interaction
+  document.querySelectorAll('.radio-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      opt.closest('.radio-group').querySelectorAll('.radio-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+    });
+  });
+</script>
+</body>
+</html>

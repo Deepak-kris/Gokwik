@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GoKwik — Search & Discovery</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --brand:#004b8d; --brand-hover:#00396b; --brand-light:#eff7ff; --brand-border:#b6deff;
+  --text-primary:#292929; --text-secondary:#909090; --text-tertiary:#6d6d6d; --text-disabled:#aaaaaa;
+  --bg-page:#f9f9f9; --bg-card:#ffffff; --bg-hover:#f8f8f8; --bg-subtle:#f5f5f5;
+  --border-card:#e6e6e6; --border-input:#b1b1b1;
+  --success-bg:#d1fbe3; --success-border:#89ecbc; --success-text:#008f5d;
+  --warning-bg:#ffeccc; --warning-text:#e46f00;
+  --danger-bg:#ffebe7; --danger-text:#d31510;
+  --shadow-card:0 1px 2px rgba(0,0,0,.06);
+  --shadow-dropdown:0 4px 16px rgba(0,0,0,.12);
+  --shadow-modal:0 8px 32px rgba(0,0,0,.16);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg-page);color:var(--text-primary);font-size:14px;min-width:1440px;}
+
+/* ── SCREENS ─────────────────── */
+.screen{display:none;flex-direction:column;min-height:100vh;}
+.screen.active{display:flex;}
+
+/* ── HEADER ──────────────────── */
+.app-header{height:48px;background:#fff;border-bottom:1px solid var(--border-card);display:flex;align-items:center;padding:0 20px;gap:12px;position:sticky;top:0;z-index:300;flex-shrink:0;}
+.logo-mark{width:28px;height:28px;background:var(--brand);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);}
+.breadcrumb .cur{color:var(--text-primary);font-weight:500;}
+.bc-sep{color:var(--text-disabled);}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.toggle-pill{display:flex;border:1px solid var(--border-card);border-radius:6px;overflow:hidden;font-size:12px;font-weight:500;}
+.toggle-pill span{padding:4px 10px;cursor:pointer;color:var(--text-secondary);}
+.toggle-pill span.on{background:var(--brand);color:#fff;}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--brand-light);border:1px solid var(--brand-border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--brand);}
+
+/* ── SIDEBAR ─────────────────── */
+.shell-body{display:flex;flex:1;min-height:0;}
+.sidebar{width:240px;background:#fff;border-right:1px solid var(--border-card);display:flex;flex-direction:column;padding:8px 0;flex-shrink:0;}
+.nav-lbl{font-size:10px;font-weight:600;color:var(--text-disabled);letter-spacing:.6px;text-transform:uppercase;padding:12px 16px 6px;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:0 16px;height:38px;font-size:13px;color:var(--text-secondary);cursor:pointer;transition:background .13s;white-space:nowrap;}
+.nav-item:hover{background:var(--bg-hover);color:var(--text-primary);}
+.nav-item.active{background:var(--brand-light);color:var(--brand);font-weight:500;border-left:2px solid var(--brand);}
+.nav-badge{margin-left:auto;background:var(--brand);color:#fff;font-size:10px;font-weight:600;border-radius:100px;padding:1px 7px;}
+
+/* ── MAIN ────────────────────── */
+main{flex:1;padding:24px;background:var(--bg-page);min-width:0;overflow-y:auto;position:relative;}
+
+/* ── BUTTONS ─────────────────── */
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;font-size:13px;font-weight:500;border-radius:6px;border:none;cursor:pointer;font-family:'Inter',sans-serif;transition:background .13s,border-color .13s,box-shadow .13s;}
+.btn-primary{background:var(--brand);color:#fff;}
+.btn-primary:hover{background:var(--brand-hover);}
+.btn-secondary{background:#fff;color:var(--text-primary);border:1px solid var(--border-card);}
+.btn-secondary:hover{background:var(--bg-hover);}
+.btn-ghost{background:transparent;color:var(--brand);border:none;padding:0 8px;}
+.btn-ghost:hover{background:var(--brand-light);}
+.btn-sm{height:26px;padding:0 10px;font-size:12px;}
+.btn-lg{height:40px;padding:0 20px;font-size:14px;font-weight:600;}
+.btn-danger-ghost{background:transparent;color:var(--danger-text);border:1px solid var(--danger-bg);}
+.btn-danger-ghost:hover{background:var(--danger-bg);}
+
+/* ── TAGS ────────────────────── */
+.tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500;border-radius:100px;padding:2px 8px;}
+.tag-green{background:var(--success-bg);color:var(--success-text);}
+.tag-red{background:var(--danger-bg);color:var(--danger-text);}
+.tag-orange{background:var(--warning-bg);color:var(--warning-text);}
+.tag-blue{background:#e2f4ff;color:#0265dc;}
+.tag-gray{background:var(--bg-subtle);color:var(--text-tertiary);}
+.tag-brand{background:var(--brand-light);color:var(--brand);}
+.tag-purple{background:#f6ebff;color:#7326d3;}
+
+/* ══════════════════════════════════
+   SCREEN 1 — SEARCH ENTRY
+══════════════════════════════════ */
+
+/* Hero search area */
+.search-hero{
+  background:linear-gradient(160deg, #002749 0%, #004b8d 55%, #006ed2 100%);
+  border-radius:12px;
+  padding:40px 48px;
+  margin-bottom:28px;
+  position:relative;
+  overflow:hidden;
+}
+.search-hero::before{
+  content:'';
+  position:absolute;
+  top:-60px;right:-60px;
+  width:280px;height:280px;
+  border-radius:50%;
+  background:rgba(255,255,255,.04);
+}
+.search-hero::after{
+  content:'';
+  position:absolute;
+  bottom:-80px;left:200px;
+  width:320px;height:320px;
+  border-radius:50%;
+  background:rgba(255,255,255,.035);
+}
+.search-hero-label{font-size:12px;font-weight:600;color:rgba(255,255,255,.5);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;}
+.search-hero-title{font-size:26px;font-weight:700;color:#fff;margin-bottom:24px;line-height:1.3;}
+.search-hero-title span{color:#76c5ff;}
+
+/* Main search input */
+.search-input-wrap{
+  position:relative;
+  max-width:720px;
+}
+.search-input-box{
+  display:flex;align-items:center;
+  background:#fff;
+  border-radius:8px;
+  border:2px solid transparent;
+  box-shadow:0 4px 24px rgba(0,0,0,.18);
+  overflow:hidden;
+  transition:box-shadow .2s;
+}
+.search-input-box:focus-within{
+  box-shadow:0 4px 32px rgba(0,0,0,.24), 0 0 0 3px rgba(255,255,255,.15);
+}
+.search-input-box .search-icon{
+  padding:0 14px;
+  flex-shrink:0;
+  display:flex;align-items:center;
+}
+.search-input-box input{
+  flex:1;
+  height:48px;
+  border:none;
+  outline:none;
+  font-size:15px;
+  font-family:'Inter',sans-serif;
+  color:var(--text-primary);
+  background:transparent;
+}
+.search-input-box input::placeholder{color:var(--text-disabled);}
+.search-scope-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:0 14px;height:48px;
+  border-left:1px solid var(--border-card);
+  font-size:13px;font-weight:500;
+  color:var(--text-secondary);cursor:pointer;
+  white-space:nowrap;background:var(--bg-subtle);
+  transition:background .13s;flex-shrink:0;
+}
+.search-scope-btn:hover{background:var(--border-card);}
+.search-submit{
+  height:48px;padding:0 20px;
+  background:var(--brand);color:#fff;
+  font-size:14px;font-weight:600;
+  font-family:'Inter',sans-serif;
+  border:none;cursor:pointer;
+  flex-shrink:0;
+  transition:background .13s;
+  display:flex;align-items:center;gap:7px;
+}
+.search-submit:hover{background:var(--brand-hover);}
+.search-hint{margin-top:10px;font-size:12px;color:rgba(255,255,255,.4);}
+.search-hint span{color:rgba(255,255,255,.65);margin-right:12px;}
+.search-hint kbd{background:rgba(255,255,255,.12);border-radius:4px;padding:1px 5px;font-size:11px;font-family:'Inter',sans-serif;}
+
+/* Suggestion dropdown */
+.suggestion-dropdown{
+  position:absolute;top:calc(100% + 6px);left:0;right:0;
+  background:#fff;border-radius:8px;
+  border:1px solid var(--border-card);
+  box-shadow:var(--shadow-dropdown);
+  z-index:200;overflow:hidden;
+  display:none;
+}
+.suggestion-dropdown.visible{display:block;}
+.sugg-section{padding:10px 0;}
+.sugg-section-label{
+  font-size:10px;font-weight:600;color:var(--text-disabled);
+  letter-spacing:.6px;text-transform:uppercase;
+  padding:4px 14px 6px;
+}
+.sugg-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px;cursor:pointer;
+  transition:background .12s;
+}
+.sugg-item:hover{background:var(--bg-hover);}
+.sugg-item-icon{
+  width:28px;height:28px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.sugg-item-label{font-size:13px;color:var(--text-primary);}
+.sugg-item-meta{font-size:11px;color:var(--text-secondary);margin-left:auto;white-space:nowrap;}
+.sugg-divider{height:1px;background:var(--border-card);margin:2px 0;}
+
+/* Quick category chips */
+.quick-categories{margin-bottom:24px;}
+.qc-label{font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+.qc-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.qc-chip{
+  display:flex;align-items:center;gap:7px;
+  padding:8px 14px;
+  background:#fff;border:1px solid var(--border-card);
+  border-radius:8px;cursor:pointer;
+  font-size:13px;font-weight:500;color:var(--text-primary);
+  transition:all .15s;box-shadow:var(--shadow-card);
+}
+.qc-chip:hover{border-color:var(--brand-border);color:var(--brand);box-shadow:0 2px 8px rgba(0,75,141,.10);}
+.qc-chip .qc-count{font-size:11px;font-weight:400;color:var(--text-secondary);}
+
+/* Recent + trending */
+.discovery-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.disc-card{background:#fff;border:1px solid var(--border-card);border-radius:8px;padding:18px 20px;box-shadow:var(--shadow-card);}
+.disc-card-title{font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.recent-list{display:flex;flex-direction:column;gap:0;}
+.recent-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 0;border-bottom:1px solid var(--border-card);
+  cursor:pointer;
+  transition:background .12s;
+}
+.recent-item:last-child{border-bottom:none;padding-bottom:0;}
+.recent-item:hover .recent-label{color:var(--brand);}
+.recent-label{font-size:13px;color:var(--text-primary);flex:1;transition:color .13s;}
+.recent-meta{font-size:11px;color:var(--text-disabled);white-space:nowrap;}
+.trend-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 0;border-bottom:1px solid var(--border-card);
+  cursor:pointer;
+}
+.trend-item:last-child{border-bottom:none;padding-bottom:0;}
+.trend-rank{font-size:12px;font-weight:700;color:var(--text-disabled);width:16px;text-align:center;flex-shrink:0;}
+.trend-label{font-size:13px;color:var(--text-primary);flex:1;}
+.trend-change{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:500;}
+.trend-change.up{color:var(--success-text);}
+.trend-change.new{color:var(--brand);}
+
+/* ══════════════════════════════════
+   SCREEN 2 — SEARCH RESULTS
+══════════════════════════════════ */
+
+.results-header{
+  display:flex;align-items:center;gap:12px;
+  background:#fff;border:1px solid var(--border-card);
+  border-radius:8px;padding:12px 16px;
+  margin-bottom:20px;box-shadow:var(--shadow-card);
+}
+.results-search-input{
+  flex:1;display:flex;align-items:center;gap:8px;
+  background:var(--bg-page);border:1px solid var(--border-input);
+  border-radius:6px;padding:0 12px;height:36px;
+}
+.results-search-input input{
+  flex:1;border:none;outline:none;font-size:13px;
+  font-family:'Inter',sans-serif;color:var(--text-primary);background:transparent;
+}
+.results-search-input:focus-within{border-color:var(--brand);box-shadow:0 0 0 2px rgba(0,75,141,.12);}
+
+.results-meta{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:16px;
+}
+.results-count{font-size:13px;color:var(--text-secondary);}
+.results-count strong{color:var(--text-primary);}
+.sort-select{
+  display:flex;align-items:center;gap:6px;
+  padding:0 12px;height:32px;
+  border:1px solid var(--border-card);border-radius:6px;
+  background:#fff;font-size:12px;font-weight:500;
+  color:var(--text-primary);cursor:pointer;
+  font-family:'Inter',sans-serif;outline:none;
+}
+
+/* Active filter chips row */
+.active-chips-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.active-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;
+  background:var(--brand-light);border:1px solid var(--brand-border);
+  border-radius:100px;font-size:12px;color:var(--brand);font-weight:500;
+  cursor:pointer;transition:background .13s;
+}
+.active-chip:hover{background:#deeeff;}
+.active-chip .chip-x{width:14px;height:14px;border-radius:50%;background:rgba(0,75,141,.15);display:flex;align-items:center;justify-content:center;font-size:9px;}
+.chips-clear{font-size:12px;color:var(--danger-text);cursor:pointer;font-weight:500;padding:4px 8px;border-radius:6px;transition:background .13s;}
+.chips-clear:hover{background:var(--danger-bg);}
+
+/* Results layout */
+.results-layout{display:grid;grid-template-columns:260px 1fr;gap:20px;}
+
+/* Filter sidebar */
+.filter-sidebar{display:flex;flex-direction:column;gap:12px;}
+.filter-block{background:#fff;border:1px solid var(--border-card);border-radius:8px;padding:16px;box-shadow:var(--shadow-card);}
+.fb-title{font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.fb-title .fb-clear{font-size:11px;font-weight:400;color:var(--brand);cursor:pointer;}
+.checkbox-list{display:flex;flex-direction:column;gap:2px;}
+.checkbox-row{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 8px;border-radius:6px;cursor:pointer;
+  transition:background .12s;
+}
+.checkbox-row:hover{background:var(--bg-hover);}
+.cb-box{
+  width:15px;height:15px;border-radius:3px;
+  border:1.5px solid var(--border-input);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .12s;background:#fff;
+}
+.checkbox-row.checked .cb-box{background:var(--brand);border-color:var(--brand);}
+.cb-label{font-size:12px;color:var(--text-primary);flex:1;}
+.cb-count{font-size:11px;color:var(--text-disabled);}
+.range-inputs{display:flex;align-items:center;gap:6px;margin-top:4px;}
+.range-input{width:100%;height:28px;border:1px solid var(--border-input);border-radius:5px;padding:0 8px;font-size:12px;font-family:'Inter',sans-serif;outline:none;}
+.range-input:focus{border-color:var(--brand);}
+.range-sep{font-size:11px;color:var(--text-disabled);flex-shrink:0;}
+
+/* Results list */
+.results-list{display:flex;flex-direction:column;gap:8px;}
+
+.result-card{
+  background:#fff;border:1px solid var(--border-card);
+  border-radius:8px;padding:16px 18px;
+  box-shadow:var(--shadow-card);cursor:pointer;
+  transition:border-color .15s, box-shadow .15s, transform .15s;
+}
+.result-card:hover{border-color:var(--brand-border);box-shadow:0 4px 16px rgba(0,75,141,.09);transform:translateY(-1px);}
+.result-card.featured{border-color:var(--brand-border);background:linear-gradient(to right, var(--brand-light) 0%, #fff 60%);}
+.rc-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px;}
+.rc-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.rc-content{flex:1;min-width:0;}
+.rc-title{font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:3px;display:flex;align-items:center;gap:7px;}
+.rc-subtitle{font-size:12px;color:var(--text-secondary);}
+.rc-body{font-size:13px;color:var(--text-tertiary);line-height:1.6;margin-bottom:10px;}
+/* keyword highlight */
+mark{background:#fff3b0;color:var(--text-primary);padding:0 2px;border-radius:2px;font-weight:500;}
+.rc-footer{display:flex;align-items:center;gap:10px;}
+.rc-stat{font-size:11px;color:var(--text-secondary);display:flex;align-items:center;gap:3px;}
+.rc-stat-sep{width:3px;height:3px;border-radius:50%;background:var(--border-input);}
+
+/* Tab switcher for result types */
+.result-type-tabs{display:flex;border-bottom:1px solid var(--border-card);margin-bottom:16px;gap:0;}
+.rtt{padding:8px 14px;font-size:12px;font-weight:500;color:var(--text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .13s;}
+.rtt:hover{color:var(--text-primary);}
+.rtt.active{color:var(--brand);border-bottom-color:var(--brand);}
+.rtt .rtt-ct{margin-left:5px;background:var(--bg-subtle);color:var(--text-secondary);font-size:10px;font-weight:600;border-radius:100px;padding:1px 6px;}
+.rtt.active .rtt-ct{background:var(--brand);color:#fff;}
+
+/* ══════════════════════════════════
+   SCREEN 3 — FILTERS PANEL (EXPANDED)
+══════════════════════════════════ */
+
+.filters-full-layout{display:grid;grid-template-columns:320px 1fr;gap:20px;}
+
+.filters-panel-full{
+  background:#fff;border:1px solid var(--border-card);
+  border-radius:8px;box-shadow:var(--shadow-card);
+  overflow:hidden;
+  position:sticky;top:88px;
+  align-self:start;
+}
+.fpf-header{
+  padding:14px 18px;border-bottom:1px solid var(--border-card);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg-subtle);
+}
+.fpf-header-title{font-size:14px;font-weight:600;color:var(--text-primary);display:flex;align-items:center;gap:7px;}
+.fpf-reset{font-size:12px;color:var(--danger-text);cursor:pointer;display:flex;align-items:center;gap:4px;font-weight:500;}
+.fpf-reset:hover{text-decoration:underline;}
+.fpf-body{padding:0;}
+
+.filter-accordion{border-bottom:1px solid var(--border-card);}
+.filter-accordion:last-child{border-bottom:none;}
+.fac-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 18px;cursor:pointer;
+  transition:background .12s;user-select:none;
+}
+.fac-head:hover{background:var(--bg-hover);}
+.fac-title{font-size:13px;font-weight:500;color:var(--text-primary);display:flex;align-items:center;gap:7px;}
+.fac-badge{background:var(--brand);color:#fff;font-size:10px;font-weight:600;border-radius:100px;padding:1px 6px;}
+.fac-arrow{transition:transform .2s;flex-shrink:0;}
+.fac-body{padding:6px 18px 14px;display:block;}
+.fac-body.collapsed{display:none;}
+
+/* Slider range */
+.range-slider-wrap{padding:8px 0 4px;}
+.range-track{height:4px;background:var(--border-card);border-radius:100px;position:relative;margin:16px 4px 8px;}
+.range-fill{position:absolute;top:0;left:20%;right:15%;height:100%;background:var(--brand);border-radius:100px;}
+.range-thumb{position:absolute;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--brand);cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.15);}
+.range-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);}
+
+/* Applied summary */
+.applied-summary{
+  margin-top:14px;padding:12px 18px;
+  background:var(--brand-light);border-top:1px solid var(--brand-border);
+}
+.applied-summary-title{font-size:11px;font-weight:600;color:var(--brand);margin-bottom:8px;}
+.applied-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.appl-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 8px;background:#fff;border:1px solid var(--brand-border);
+  border-radius:100px;font-size:11px;color:var(--brand);font-weight:500;cursor:pointer;
+}
+.appl-chip:hover{background:#deeeff;}
+
+/* Radio button */
+.radio-group-inline{display:flex;flex-direction:column;gap:4px;}
+.radio-row{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 8px;border-radius:6px;cursor:pointer;
+  transition:background .12s;
+}
+.radio-row:hover{background:var(--bg-hover);}
+.radio-circle{
+  width:15px;height:15px;border-radius:50%;
+  border:1.5px solid var(--border-input);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:border-color .12s;
+}
+.radio-row.selected .radio-circle{border-color:var(--brand);}
+.radio-row.selected .radio-circle::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--brand);}
+.radio-lbl{font-size:12px;color:var(--text-primary);}
+
+/* Search within filter */
+.filter-search{
+  display:flex;align-items:center;gap:7px;
+  background:var(--bg-subtle);border:1px solid var(--border-card);
+  border-radius:6px;padding:0 10px;height:30px;margin-bottom:10px;
+}
+.filter-search input{
+  flex:1;border:none;outline:none;background:transparent;
+  font-size:12px;font-family:'Inter',sans-serif;color:var(--text-primary);
+}
+.filter-search input::placeholder{color:var(--text-disabled);}
+
+/* Results column (screen 3 reuses results styles) */
+
+/* ══════════════════════════════════
+   SCREEN 4 — NO RESULTS
+══════════════════════════════════ */
+.no-results-layout{
+  display:flex;flex-direction:column;align-items:center;
+  max-width:600px;margin:0 auto;
+  padding:48px 24px;text-align:center;
+}
+.no-results-illustration{margin-bottom:28px;}
+.no-results-title{font-size:22px;font-weight:700;color:var(--text-primary);margin-bottom:10px;}
+.no-results-sub{font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:32px;}
+.no-results-query{
+  background:var(--bg-subtle);border:1px solid var(--border-card);
+  border-radius:6px;padding:2px 10px;
+  font-size:14px;font-weight:600;color:var(--text-primary);
+  display:inline;
+}
+
+.suggestions-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-bottom:28px;text-align:left;}
+.suggestion-card{
+  background:#fff;border:1px solid var(--border-card);border-radius:8px;
+  padding:14px 16px;cursor:pointer;
+  transition:border-color .15s, box-shadow .15s;
+  box-shadow:var(--shadow-card);
+}
+.suggestion-card:hover{border-color:var(--brand-border);box-shadow:0 4px 12px rgba(0,75,141,.09);}
+.sugg-card-label{font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;}
+.sugg-card-items{display:flex;flex-direction:column;gap:7px;}
+.sugg-card-item{
+  display:flex;align-items:center;gap:7px;
+  font-size:13px;color:var(--brand);cursor:pointer;font-weight:500;
+}
+.sugg-card-item:hover{text-decoration:underline;}
+
+.try-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:28px;}
+.try-chip{
+  padding:6px 14px;background:#fff;border:1px solid var(--border-card);
+  border-radius:100px;font-size:13px;font-weight:500;color:var(--text-primary);
+  cursor:pointer;transition:all .15s;box-shadow:var(--shadow-card);
+}
+.try-chip:hover{border-color:var(--brand-border);color:var(--brand);background:var(--brand-light);}
+
+.recent-fallback{width:100%;background:#fff;border:1px solid var(--border-card);border-radius:8px;padding:16px 20px;text-align:left;}
+.rfb-title{font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px;}
+.rfb-list{display:flex;flex-direction:column;gap:0;}
+.rfb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--border-card);
+  cursor:pointer;
+}
+.rfb-item:last-child{border-bottom:none;}
+.rfb-item:hover .rfb-lbl{color:var(--brand);}
+.rfb-lbl{font-size:13px;color:var(--text-primary);flex:1;transition:color .13s;}
+.rfb-tag{flex-shrink:0;}
+
+/* ── NAVIGATOR ────────────────── */
+.nav-float{
+  position:fixed;bottom:24px;right:24px;
+  display:flex;gap:6px;z-index:999;
+  background:#fff;border:1px solid var(--border-card);
+  border-radius:8px;padding:8px 12px;
+  box-shadow:var(--shadow-dropdown);align-items:center;
+}
+.nfl{font-size:10px;font-weight:700;color:var(--text-secondary);letter-spacing:.5px;margin-right:4px;}
+.nfb{padding:4px 10px;border:1px solid var(--border-card);border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;background:#fff;color:var(--text-primary);font-family:'Inter',sans-serif;transition:all .13s;}
+.nfb.on{background:var(--brand);color:#fff;border-color:var(--brand);}
+</style>
+</head>
+<body>
+
+<!-- shared sidebar helper  -->
+<template id="sidebar-tpl">
+  <div class="nav-lbl">Overview</div>
+  <div class="nav-item">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard
+  </div>
+  <div class="nav-item">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Analytics
+  </div>
+  <div class="nav-lbl">Commerce</div>
+  <div class="nav-item">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>Orders
+  </div>
+  <div class="nav-item">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Customers
+  </div>
+  <div class="nav-item active">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Search & Discovery
+  </div>
+  <div class="nav-item">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Marketplace<span class="nav-badge">12</span>
+  </div>
+  <div class="nav-lbl">Configuration</div>
+  <div class="nav-item">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings
+  </div>
+</template>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 1 — SEARCH ENTRY
+════════════════════════════════════════════ -->
+<div class="screen active" id="screen-1">
+  <header class="app-header">
+    <div class="logo-mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8L21 10h-9l1-8z" fill="#fff"/></svg></div>
+    <div class="breadcrumb"><span>GoKwik</span><span class="bc-sep">/</span><span class="cur">Search & Discovery</span></div>
+    <div class="hdr-right">
+      <div class="toggle-pill"><span class="on">Live</span><span>Test</span></div>
+      <div class="avatar">AK</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <nav class="sidebar" id="s1-nav"></nav>
+    <main>
+      <!-- Hero Search -->
+      <div class="search-hero">
+        <div class="search-hero-label">GoKwik Command Search</div>
+        <div class="search-hero-title">Find anything — orders, <span>customers</span>, features, reports</div>
+        <div class="search-input-wrap" id="heroWrap">
+          <div class="search-input-box">
+            <div class="search-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#909090" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <input id="heroInput" type="text" placeholder="Search orders, customers, features, reports…" autocomplete="off"
+              oninput="handleHeroInput(this.value)" onfocus="showDrop()" onblur="hideDrop()"/>
+            <div class="search-scope-btn">
+              All sections
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <button class="search-submit" onclick="goTo(2)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Search
+            </button>
+          </div>
+          <!-- Suggestion Dropdown -->
+          <div class="suggestion-dropdown" id="heroDropdown">
+            <div class="sugg-section">
+              <div class="sugg-section-label">Recent searches</div>
+              <div class="sugg-item" onmousedown="selectSugg('COD high-value orders')">
+                <div class="sugg-item-icon" style="background:var(--bg-subtle);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.8" stroke-linecap="round"><polyline points="3 12 5 12 12 3 19 12 21 12"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+                </div>
+                <span class="sugg-item-label">COD high-value orders</span>
+                <span class="sugg-item-meta">2 hours ago</span>
+              </div>
+              <div class="sugg-item" onmousedown="selectSugg('Smart OTP feature')">
+                <div class="sugg-item-icon" style="background:var(--bg-subtle);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.8" stroke-linecap="round"><polyline points="3 12 5 12 12 3 19 12 21 12"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+                </div>
+                <span class="sugg-item-label">Smart OTP feature</span>
+                <span class="sugg-item-meta">Yesterday</span>
+              </div>
+              <div class="sugg-item" onmousedown="selectSugg('Bangalore customer segment')">
+                <div class="sugg-item-icon" style="background:var(--bg-subtle);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.8" stroke-linecap="round"><polyline points="3 12 5 12 12 3 19 12 21 12"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+                </div>
+                <span class="sugg-item-label">Bangalore customer segment</span>
+                <span class="sugg-item-meta">2 days ago</span>
+              </div>
+            </div>
+            <div class="sugg-divider"></div>
+            <div class="sugg-section">
+              <div class="sugg-section-label">Jump to</div>
+              <div class="sugg-item" onmousedown="goTo(2)">
+                <div class="sugg-item-icon" style="background:#d1fbe3;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success-text)" stroke-width="1.8" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <span class="sugg-item-label">Enabled Features</span>
+                <span class="sugg-item-meta">3 active</span>
+              </div>
+              <div class="sugg-item" onmousedown="goTo(2)">
+                <div class="sugg-item-icon" style="background:#e2f4ff;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0265dc" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                </div>
+                <span class="sugg-item-label">Monthly Analytics Report</span>
+                <span class="sugg-item-meta">June 2025</span>
+              </div>
+              <div class="sugg-item" onmousedown="goTo(2)">
+                <div class="sugg-item-icon" style="background:#ffeccc;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--warning-text)" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                </div>
+                <span class="sugg-item-label">Pending COD Orders</span>
+                <span class="sugg-item-meta">284 orders</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="search-hint">
+          <span>Tip: Use</span>
+          <kbd>type:order</kbd> <kbd>status:pending</kbd> <kbd>amount:>500</kbd>
+          <span style="margin-left:8px;">to search with filters</span>
+        </div>
+      </div>
+
+      <!-- Quick Categories -->
+      <div class="quick-categories">
+        <div class="qc-label">Browse by category</div>
+        <div class="qc-chips">
+          <div class="qc-chip" onclick="goTo(2)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            Orders <span class="qc-count">3,847 total</span>
+          </div>
+          <div class="qc-chip" onclick="goTo(2)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7326d3" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Customers <span class="qc-count">12,490 profiles</span>
+          </div>
+          <div class="qc-chip" onclick="goTo(2)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--success-text)" stroke-width="1.8" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            Features <span class="qc-count">12 available</span>
+          </div>
+          <div class="qc-chip" onclick="goTo(2)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0265dc" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            Reports <span class="qc-count">24 reports</span>
+          </div>
+          <div class="qc-chip" onclick="goTo(2)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--warning-text)" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Analytics <span class="qc-count">GMV, RTO, CVR</span>
+          </div>
+          <div class="qc-chip" onclick="goTo(4)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#909090" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Integrations <span class="qc-count">Shopify, WooCommerce</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Discovery Grid: Recent + Trending -->
+      <div class="discovery-grid">
+        <div class="disc-card">
+          <div class="disc-card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.8" stroke-linecap="round"><polyline points="3 12 5 12 12 3 19 12 21 12"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+            Recently Viewed
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto;font-size:11px;">Clear all</button>
+          </div>
+          <div class="recent-list">
+            <div class="recent-item" onclick="goTo(2)">
+              <div style="width:28px;height:28px;border-radius:6px;background:#e2f4ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0265dc" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              </div>
+              <span class="recent-label">Order #GK-2025-08812</span>
+              <span class="tag tag-orange" style="font-size:10px;padding:1px 6px;">COD</span>
+              <span class="recent-meta">5 min ago</span>
+            </div>
+            <div class="recent-item" onclick="goTo(2)">
+              <div style="width:28px;height:28px;border-radius:6px;background:#f6ebff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7326d3" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </div>
+              <span class="recent-label">Priya Sharma · +91 98100 12345</span>
+              <span class="tag tag-green" style="font-size:10px;padding:1px 6px;">VIP</span>
+              <span class="recent-meta">12 min ago</span>
+            </div>
+            <div class="recent-item" onclick="goTo(2)">
+              <div style="width:28px;height:28px;border-radius:6px;background:var(--brand-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              </div>
+              <span class="recent-label">Smart OTP Login — Feature</span>
+              <span class="tag tag-green" style="font-size:10px;padding:1px 6px;">Active</span>
+              <span class="recent-meta">1 hr ago</span>
+            </div>
+            <div class="recent-item" onclick="goTo(2)">
+              <div style="width:28px;height:28px;border-radius:6px;background:#d1fbe3;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--success-text)" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+              </div>
+              <span class="recent-label">June GMV Report</span>
+              <span class="tag tag-blue" style="font-size:10px;padding:1px 6px;">Report</span>
+              <span class="recent-meta">2 hr ago</span>
+            </div>
+            <div class="recent-item" onclick="goTo(2)">
+              <div style="width:28px;height:28px;border-radius:6px;background:#ffeccc;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--warning-text)" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <span class="recent-label">RTO Rate Dashboard</span>
+              <span class="tag tag-red" style="font-size:10px;padding:1px 6px;">Alert</span>
+              <span class="recent-meta">3 hr ago</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="disc-card">
+          <div class="disc-card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--warning-text)" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Trending Searches
+            <span style="font-size:11px;font-weight:400;color:var(--text-secondary);margin-left:auto;">Updated hourly</span>
+          </div>
+          <div>
+            <div class="trend-item" onclick="goTo(2)">
+              <span class="trend-rank">1</span>
+              <div style="width:28px;height:28px;border-radius:6px;background:var(--danger-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--danger-text)" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <span class="trend-label">RTO reduction strategies</span>
+              <div class="trend-change up"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+240%</div>
+            </div>
+            <div class="trend-item" onclick="goTo(2)">
+              <span class="trend-rank">2</span>
+              <div style="width:28px;height:28px;border-radius:6px;background:#ffeccc;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--warning-text)" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              </div>
+              <span class="trend-label">Prepaid conversion nudge setup</span>
+              <div class="trend-change up"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+88%</div>
+            </div>
+            <div class="trend-item" onclick="goTo(2)">
+              <span class="trend-rank">3</span>
+              <div style="width:28px;height:28px;border-radius:6px;background:var(--brand-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </div>
+              <span class="trend-label">Smart OTP login enable</span>
+              <div class="trend-change new" style="color:var(--brand);">NEW</div>
+            </div>
+            <div class="trend-item" onclick="goTo(2)">
+              <span class="trend-rank">4</span>
+              <div style="width:28px;height:28px;border-radius:6px;background:#d1fbe3;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--success-text)" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              </div>
+              <span class="trend-label">High-value COD orders Tier 2</span>
+              <div class="trend-change up"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+62%</div>
+            </div>
+            <div class="trend-item" onclick="goTo(2)">
+              <span class="trend-rank">5</span>
+              <div style="width:28px;height:28px;border-radius:6px;background:#f6ebff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7326d3" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <span class="trend-label">June checkout funnel analysis</span>
+              <div class="trend-change up"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+41%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 2 — SEARCH RESULTS
+════════════════════════════════════════════ -->
+<div class="screen" id="screen-2">
+  <header class="app-header">
+    <div class="logo-mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8L21 10h-9l1-8z" fill="#fff"/></svg></div>
+    <div class="breadcrumb">
+      <span style="cursor:pointer" onclick="goTo(1)">GoKwik</span><span class="bc-sep">/</span>
+      <span style="cursor:pointer;color:var(--text-secondary)" onclick="goTo(1)">Search</span><span class="bc-sep">/</span>
+      <span class="cur">Results</span>
+    </div>
+    <div class="hdr-right">
+      <div class="toggle-pill"><span class="on">Live</span><span>Test</span></div>
+      <div class="avatar">AK</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <nav class="sidebar" id="s2-nav"></nav>
+    <main>
+      <!-- Results header bar -->
+      <div class="results-header">
+        <button class="btn btn-secondary btn-sm" onclick="goTo(1)" style="flex-shrink:0;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="results-search-input">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" value="COD high-value orders" id="resultsInput"/>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-disabled)" stroke-width="2" stroke-linecap="round" style="cursor:pointer;" onclick="document.getElementById('resultsInput').value='';"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </div>
+        <button class="btn btn-primary" style="flex-shrink:0;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Search
+        </button>
+        <button class="btn btn-secondary" onclick="goTo(3)" style="flex-shrink:0;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filters
+          <span style="background:var(--brand);color:#fff;font-size:10px;border-radius:100px;padding:0 5px;font-weight:600;">3</span>
+        </button>
+      </div>
+
+      <!-- Active chips -->
+      <div class="active-chips-row">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.8"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        <div class="active-chip">Payment: COD <div class="chip-x">×</div></div>
+        <div class="active-chip">Amount: ₹500+ <div class="chip-x">×</div></div>
+        <div class="active-chip">Status: Pending <div class="chip-x">×</div></div>
+        <div class="chips-clear" onclick="goTo(4)">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Clear all
+        </div>
+      </div>
+
+      <!-- Meta row -->
+      <div class="results-meta">
+        <div class="results-count"><strong>284</strong> results for <span style="background:#fff3b0;padding:1px 5px;border-radius:3px;font-weight:500;">"COD high-value orders"</span> · 0.18s</div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--text-secondary);">Sort by:</span>
+          <select class="sort-select">
+            <option>Most relevant</option>
+            <option>Newest first</option>
+            <option>Amount: High to Low</option>
+            <option>Amount: Low to High</option>
+          </select>
+          <div style="display:flex;border:1px solid var(--border-card);border-radius:6px;overflow:hidden;">
+            <div style="padding:5px 9px;background:var(--brand);cursor:pointer;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </div>
+            <div style="padding:5px 9px;background:#fff;cursor:pointer;border-left:1px solid var(--border-card);">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results layout -->
+      <div class="results-layout">
+        <!-- Filter sidebar -->
+        <div class="filter-sidebar">
+          <div class="filter-block">
+            <div class="fb-title">Payment Method <span class="fb-clear">Clear</span></div>
+            <div class="checkbox-list">
+              <div class="checkbox-row checked" onclick="toggleCb(this)">
+                <div class="cb-box"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <span class="cb-label">Cash on Delivery (COD)</span>
+                <span class="cb-count">284</span>
+              </div>
+              <div class="checkbox-row" onclick="toggleCb(this)">
+                <div class="cb-box"></div>
+                <span class="cb-label">UPI</span>
+                <span class="cb-count">1,284</span>
+              </div>
+              <div class="checkbox-row" onclick="toggleCb(this)">
+                <div class="cb-box"></div>
+                <span class="cb-label">Card</span>
+                <span class="cb-count">986</span>
+              </div>
+              <div class="checkbox-row" onclick="toggleCb(this)">
+                <div class="cb-box"></div>
+                <span class="cb-label">Wallet</span>
+                <span class="cb-count">312</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-block">
+            <div class="fb-title">Order Status <span class="fb-clear">Clear</span></div>
+            <div class="checkbox-list">
+              <div class="checkbox-row checked" onclick="toggleCb(this)">
+                <div class="cb-box"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <span class="cb-label">Pending Confirmation</span>
+                <span class="cb-count">148</span>
+              </div>
+              <div class="checkbox-row checked" onclick="toggleCb(this)">
+                <div class="cb-box"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <span class="cb-label">Awaiting Dispatch</span>
+                <span class="cb-count">96</span>
+              </div>
+              <div class="checkbox-row" onclick="toggleCb(this)">
+                <div class="cb-box"></div>
+                <span class="cb-label">In Transit</span>
+                <span class="cb-count">312</span>
+              </div>
+              <div class="checkbox-row" onclick="toggleCb(this)">
+                <div class="cb-box"></div>
+                <span class="cb-label">Delivered</span>
+                <span class="cb-count">2,140</span>
+              </div>
+              <div class="checkbox-row" onclick="toggleCb(this)">
+                <div class="cb-box"></div>
+                <span class="cb-label">RTO Initiated</span>
+                <span class="cb-count">40</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-block">
+            <div class="fb-title">Order Amount <span class="fb-clear">Clear</span></div>
+            <div class="range-inputs">
+              <input class="range-input" type="text" placeholder="Min ₹" value="500"/>
+              <span class="range-sep">—</span>
+              <input class="range-input" type="text" placeholder="Max ₹"/>
+            </div>
+          </div>
+
+          <div class="filter-block">
+            <div class="fb-title">City / Location <span class="fb-clear">Clear</span></div>
+            <div class="checkbox-list">
+              <div class="checkbox-row checked" onclick="toggleCb(this)">
+                <div class="cb-box"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <span class="cb-label">Mumbai</span>
+                <span class="cb-count">82</span>
+              </div>
+              <div class="checkbox-row" onclick="toggleCb(this)">
+                <div class="cb-box"></div>
+                <span class="cb-label">Delhi</span>
+                <span class="cb-count">64</span>
+              </div>
+              <div class="checkbox-row" onclick="toggleCb(this)">
+                <div class="cb-box"></div>
+                <span class="cb-label">Bengaluru</span>
+                <span class="cb-count">48</span>
+              </div>
+              <div class="checkbox-row" onclick="toggleCb(this)">
+                <div class="cb-box"></div>
+                <span class="cb-label">Hyderabad</span>
+                <span class="cb-count">36</span>
+              </div>
+              <div class="checkbox-row" onclick="toggleCb(this)">
+                <div class="cb-box"></div>
+                <span class="cb-label">Chennai</span>
+                <span class="cb-count">28</span>
+              </div>
+              <div style="margin-top:6px;"><button class="btn btn-ghost btn-sm" style="font-size:12px;padding:0;">+ 18 more cities</button></div>
+            </div>
+          </div>
+
+          <div class="filter-block">
+            <div class="fb-title">Date Range</div>
+            <div class="checkbox-list">
+              <div class="radio-group-inline">
+                <div class="radio-row selected" onclick="selectRadio(this)">
+                  <div class="radio-circle"></div><span class="radio-lbl">Today</span>
+                </div>
+                <div class="radio-row" onclick="selectRadio(this)">
+                  <div class="radio-circle"></div><span class="radio-lbl">Last 7 days</span>
+                </div>
+                <div class="radio-row" onclick="selectRadio(this)">
+                  <div class="radio-circle"></div><span class="radio-lbl">Last 30 days</span>
+                </div>
+                <div class="radio-row" onclick="selectRadio(this)">
+                  <div class="radio-circle"></div><span class="radio-lbl">Custom range</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results list -->
+        <div>
+          <!-- Type tabs -->
+          <div class="result-type-tabs">
+            <div class="rtt active">All results<span class="rtt-ct">284</span></div>
+            <div class="rtt">Orders<span class="rtt-ct">248</span></div>
+            <div class="rtt">Customers<span class="rtt-ct">24</span></div>
+            <div class="rtt">Reports<span class="rtt-ct">8</span></div>
+            <div class="rtt">Features<span class="rtt-ct">4</span></div>
+          </div>
+
+          <div class="results-list">
+            <!-- Featured result -->
+            <div class="result-card featured">
+              <div class="rc-top">
+                <div class="rc-icon" style="background:#ffeccc;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning-text)" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                </div>
+                <div class="rc-content">
+                  <div class="rc-title">
+                    Order #GK-2025-08812 — Pending Confirmation
+                    <span class="tag tag-orange" style="font-size:10px;padding:1px 6px;">COD</span>
+                    <span class="tag tag-brand" style="font-size:10px;padding:1px 6px;">Best match</span>
+                  </div>
+                  <div class="rc-subtitle">Priya Sharma · Mumbai, 400001 · Placed Jun 30, 10:42 AM</div>
+                </div>
+                <div style="flex-shrink:0;text-align:right;">
+                  <div style="font-size:16px;font-weight:700;color:var(--text-primary);">₹1,840</div>
+                  <div style="font-size:11px;color:var(--text-secondary);">2 items</div>
+                </div>
+              </div>
+              <div class="rc-body">
+                Sneakers (Qty 1) + Premium Hoodie (Qty 1) — <mark>COD</mark> order above ₹1,000 threshold. Customer has 3 previous delivered orders &amp; 0 RTO history. <mark>High-value</mark> profile — eligible for prepaid nudge.
+              </div>
+              <div class="rc-footer">
+                <span class="tag tag-orange">Awaiting Confirmation</span>
+                <div class="rc-stat">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Mumbai
+                </div>
+                <div class="rc-stat-sep"></div>
+                <div class="rc-stat">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Jun 30, 2025
+                </div>
+                <div style="margin-left:auto;display:flex;gap:6px;">
+                  <button class="btn btn-secondary btn-sm">View Order</button>
+                  <button class="btn btn-primary btn-sm">Send Nudge</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Order card 2 -->
+            <div class="result-card">
+              <div class="rc-top">
+                <div class="rc-icon" style="background:#e2f4ff;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0265dc" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                </div>
+                <div class="rc-content">
+                  <div class="rc-title">
+                    Order #GK-2025-08810 — Awaiting Dispatch
+                    <span class="tag tag-orange" style="font-size:10px;padding:1px 6px;">COD</span>
+                  </div>
+                  <div class="rc-subtitle">Rahul Verma · Delhi, 110001 · Placed Jun 30, 9:18 AM</div>
+                </div>
+                <div style="flex-shrink:0;text-align:right;">
+                  <div style="font-size:16px;font-weight:700;color:var(--text-primary);">₹2,340</div>
+                  <div style="font-size:11px;color:var(--text-secondary);">3 items</div>
+                </div>
+              </div>
+              <div class="rc-body">
+                Running Shoes (Qty 1) + Sports Socks (Qty 2) + Bottle (Qty 1) — <mark>COD</mark> order above ₹2,000 threshold. First-time buyer from Delhi. <mark>High-value</mark> order — recommend RTO insurance.
+              </div>
+              <div class="rc-footer">
+                <span class="tag tag-blue">Awaiting Dispatch</span>
+                <div class="rc-stat"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Delhi</div>
+                <div class="rc-stat-sep"></div>
+                <div class="rc-stat"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>New buyer</div>
+                <div style="margin-left:auto;display:flex;gap:6px;">
+                  <button class="btn btn-secondary btn-sm">View Order</button>
+                  <button class="btn btn-primary btn-sm">Flag Risk</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feature card -->
+            <div class="result-card">
+              <div class="rc-top">
+                <div class="rc-icon" style="background:var(--brand-light);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                </div>
+                <div class="rc-content">
+                  <div class="rc-title">
+                    COD Intelligence Feature
+                    <span class="tag tag-brand" style="font-size:10px;padding:1px 6px;">Feature</span>
+                    <span class="tag tag-purple" style="font-size:10px;padding:1px 6px;">AI</span>
+                  </div>
+                  <div class="rc-subtitle">Payments Optimisation · Feature Marketplace</div>
+                </div>
+                <div style="flex-shrink:0;">
+                  <span class="tag tag-orange">Pro Plan</span>
+                </div>
+              </div>
+              <div class="rc-body">
+                Predict and reduce <mark>COD</mark> RTO risk using AI buyer scoring. Show or hide <mark>COD</mark> at checkout based on buyer intent signals — directly addresses your <mark>high-value</mark> order concerns.
+              </div>
+              <div class="rc-footer">
+                <div class="rc-stat"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>4.9 · 1,850+ merchants</div>
+                <div style="margin-left:auto;display:flex;gap:6px;">
+                  <button class="btn btn-secondary btn-sm">Learn More</button>
+                  <button class="btn btn-primary btn-sm">Enable Now</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Report card -->
+            <div class="result-card">
+              <div class="rc-top">
+                <div class="rc-icon" style="background:#d1fbe3;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success-text)" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                </div>
+                <div class="rc-content">
+                  <div class="rc-title">
+                    COD vs Prepaid Analysis — June 2025
+                    <span class="tag tag-blue" style="font-size:10px;padding:1px 6px;">Report</span>
+                  </div>
+                  <div class="rc-subtitle">Analytics · Generated Jun 28, 2025</div>
+                </div>
+              </div>
+              <div class="rc-body">
+                Monthly breakdown of <mark>COD</mark> vs prepaid split, RTO rates by city tier, and <mark>high-value</mark> order profitability analysis. Includes 3 recommended actions for this month.
+              </div>
+              <div class="rc-footer">
+                <div class="rc-stat"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Jun 28, 2025</div>
+                <div style="margin-left:auto;display:flex;gap:6px;">
+                  <button class="btn btn-secondary btn-sm">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Export
+                  </button>
+                  <button class="btn btn-primary btn-sm">Open Report</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pagination -->
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 4px;">
+              <span style="font-size:12px;color:var(--text-secondary);">Showing 1–4 of 284 results</span>
+              <div style="display:flex;gap:4px;">
+                <button class="btn btn-secondary btn-sm" style="padding:0 9px;opacity:.4;" disabled>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button class="btn btn-secondary btn-sm" style="background:var(--brand);color:#fff;border-color:var(--brand);">1</button>
+                <button class="btn btn-secondary btn-sm">2</button>
+                <button class="btn btn-secondary btn-sm">3</button>
+                <span style="padding:0 6px;font-size:12px;color:var(--text-secondary);display:flex;align-items:center;">…</span>
+                <button class="btn btn-secondary btn-sm">71</button>
+                <button class="btn btn-secondary btn-sm" style="padding:0 9px;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 3 — FILTERS PANEL (FULL)
+════════════════════════════════════════════ -->
+<div class="screen" id="screen-3">
+  <header class="app-header">
+    <div class="logo-mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8L21 10h-9l1-8z" fill="#fff"/></svg></div>
+    <div class="breadcrumb">
+      <span style="cursor:pointer" onclick="goTo(1)">GoKwik</span><span class="bc-sep">/</span>
+      <span style="cursor:pointer;color:var(--text-secondary)" onclick="goTo(2)">Results</span><span class="bc-sep">/</span>
+      <span class="cur">Filters</span>
+    </div>
+    <div class="hdr-right">
+      <div class="toggle-pill"><span class="on">Live</span><span>Test</span></div>
+      <div class="avatar">AK</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <nav class="sidebar" id="s3-nav"></nav>
+    <main>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+        <button class="btn btn-secondary" onclick="goTo(2)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to Results
+        </button>
+        <div style="font-size:20px;font-weight:600;color:var(--text-primary);">Refine Results</div>
+        <span style="font-size:13px;color:var(--text-secondary);">for "COD high-value orders"</span>
+        <span class="tag tag-brand" style="margin-left:4px;">3 active</span>
+      </div>
+
+      <div class="filters-full-layout">
+        <!-- Filters Panel -->
+        <div>
+          <div class="filters-panel-full">
+            <div class="fpf-header">
+              <div class="fpf-header-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="1.8"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                All Filters
+              </div>
+              <div class="fpf-reset" onclick="resetFilters()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+                Reset all
+              </div>
+            </div>
+            <div class="fpf-body">
+              <!-- Payment Method accordion -->
+              <div class="filter-accordion">
+                <div class="fac-head" onclick="toggleAcc(this)">
+                  <div class="fac-title">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    Payment Method
+                    <span class="fac-badge">1</span>
+                  </div>
+                  <svg class="fac-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+                </div>
+                <div class="fac-body">
+                  <div class="checkbox-list">
+                    <div class="checkbox-row checked" onclick="toggleCb(this)"><div class="cb-box"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="cb-label">Cash on Delivery</span><span class="cb-count">284</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">UPI</span><span class="cb-count">1,284</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">Debit / Credit Card</span><span class="cb-count">986</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">Wallet</span><span class="cb-count">312</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">Net Banking</span><span class="cb-count">180</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Order Status accordion -->
+              <div class="filter-accordion">
+                <div class="fac-head" onclick="toggleAcc(this)">
+                  <div class="fac-title">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    Order Status
+                    <span class="fac-badge">1</span>
+                  </div>
+                  <svg class="fac-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+                </div>
+                <div class="fac-body">
+                  <div class="checkbox-list">
+                    <div class="checkbox-row checked" onclick="toggleCb(this)"><div class="cb-box"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="cb-label">Pending</span><span class="cb-count">148</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">Awaiting Dispatch</span><span class="cb-count">96</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">In Transit</span><span class="cb-count">312</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">Delivered</span><span class="cb-count">2,140</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">RTO Initiated</span><span class="cb-count">40</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">Cancelled</span><span class="cb-count">84</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Amount Range accordion -->
+              <div class="filter-accordion">
+                <div class="fac-head" onclick="toggleAcc(this)">
+                  <div class="fac-title">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Order Amount
+                    <span class="fac-badge">1</span>
+                  </div>
+                  <svg class="fac-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+                </div>
+                <div class="fac-body">
+                  <div class="radio-group-inline" style="margin-bottom:10px;">
+                    <div class="radio-row" onclick="selectRadio(this)"><div class="radio-circle"></div><span class="radio-lbl">Any amount</span></div>
+                    <div class="radio-row selected" onclick="selectRadio(this)"><div class="radio-circle"></div><span class="radio-lbl">₹500 – ₹999</span></div>
+                    <div class="radio-row" onclick="selectRadio(this)"><div class="radio-circle"></div><span class="radio-lbl">₹1,000 – ₹4,999</span></div>
+                    <div class="radio-row" onclick="selectRadio(this)"><div class="radio-circle"></div><span class="radio-lbl">₹5,000+</span></div>
+                    <div class="radio-row" onclick="selectRadio(this)"><div class="radio-circle"></div><span class="radio-lbl">Custom range</span></div>
+                  </div>
+                  <div class="range-slider-wrap">
+                    <div class="range-track">
+                      <div class="range-fill"></div>
+                      <div class="range-thumb" style="left:20%;"></div>
+                      <div class="range-thumb" style="left:85%;"></div>
+                    </div>
+                    <div class="range-labels"><span>₹0</span><span>₹500</span><span>₹4,999</span><span>₹10K+</span></div>
+                  </div>
+                  <div class="range-inputs" style="margin-top:10px;">
+                    <input class="range-input" type="text" value="₹500"/>
+                    <span class="range-sep">—</span>
+                    <input class="range-input" type="text" value="₹4,999"/>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Customer Type accordion -->
+              <div class="filter-accordion">
+                <div class="fac-head" onclick="toggleAcc(this)">
+                  <div class="fac-title">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    Customer Type
+                  </div>
+                  <svg class="fac-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="fac-body collapsed">
+                  <div class="checkbox-list">
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">New customer</span><span class="cb-count">82</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">Returning (2–5 orders)</span><span class="cb-count">124</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">Loyal (6+ orders)</span><span class="cb-count">78</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Location accordion -->
+              <div class="filter-accordion">
+                <div class="fac-head" onclick="toggleAcc(this)">
+                  <div class="fac-title">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Location / City Tier
+                  </div>
+                  <svg class="fac-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="fac-body collapsed">
+                  <div class="filter-search">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-disabled)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" placeholder="Search cities…"/>
+                  </div>
+                  <div class="checkbox-list">
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">Tier 1 cities</span><span class="cb-count">194</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">Tier 2 cities</span><span class="cb-count">68</span></div>
+                    <div class="checkbox-row" onclick="toggleCb(this)"><div class="cb-box"></div><span class="cb-label">Tier 3 cities</span><span class="cb-count">22</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Applied summary in panel -->
+            <div class="applied-summary">
+              <div class="applied-summary-title">APPLIED FILTERS (3)</div>
+              <div class="applied-chips">
+                <div class="appl-chip">COD <span>×</span></div>
+                <div class="appl-chip">₹500+ <span>×</span></div>
+                <div class="appl-chip">Pending <span>×</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn btn-danger-ghost btn-sm" onclick="resetFilters()" style="flex:1;justify-content:center;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+              Reset All
+            </button>
+            <button class="btn btn-primary" style="flex:2;justify-content:center;" onclick="goTo(2)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>
+              Apply — Show 284 results
+            </button>
+          </div>
+        </div>
+
+        <!-- Preview results -->
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div style="font-size:14px;font-weight:600;color:var(--text-primary);">Preview (updates live)</div>
+            <span style="font-size:13px;color:var(--text-secondary);"><strong style="color:var(--text-primary)">284</strong> results match current filters</span>
+          </div>
+          <!-- reuse same result cards in compact form -->
+          <div class="results-list">
+            <div class="result-card featured">
+              <div class="rc-top">
+                <div class="rc-icon" style="background:#ffeccc;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning-text)" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+                <div class="rc-content">
+                  <div class="rc-title">Order #GK-2025-08812 — Pending Confirmation <span class="tag tag-orange" style="font-size:10px;padding:1px 6px;">COD</span></div>
+                  <div class="rc-subtitle">Priya Sharma · Mumbai · ₹1,840</div>
+                </div>
+              </div>
+            </div>
+            <div class="result-card">
+              <div class="rc-top">
+                <div class="rc-icon" style="background:#e2f4ff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0265dc" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+                <div class="rc-content">
+                  <div class="rc-title">Order #GK-2025-08810 — Awaiting Dispatch <span class="tag tag-orange" style="font-size:10px;padding:1px 6px;">COD</span></div>
+                  <div class="rc-subtitle">Rahul Verma · Delhi · ₹2,340</div>
+                </div>
+              </div>
+            </div>
+            <div style="text-align:center;padding:14px;font-size:13px;color:var(--text-secondary);">+ 282 more matching results</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 4 — NO RESULTS STATE
+════════════════════════════════════════════ -->
+<div class="screen" id="screen-4">
+  <header class="app-header">
+    <div class="logo-mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8L21 10h-9l1-8z" fill="#fff"/></svg></div>
+    <div class="breadcrumb">
+      <span style="cursor:pointer" onclick="goTo(1)">GoKwik</span><span class="bc-sep">/</span>
+      <span style="cursor:pointer;color:var(--text-secondary)" onclick="goTo(1)">Search</span><span class="bc-sep">/</span>
+      <span class="cur">No Results</span>
+    </div>
+    <div class="hdr-right">
+      <div class="toggle-pill"><span class="on">Live</span><span>Test</span></div>
+      <div class="avatar">AK</div>
+    </div>
+  </header>
+  <div class="shell-body">
+    <nav class="sidebar" id="s4-nav"></nav>
+    <main>
+      <!-- Search bar still present -->
+      <div class="results-header" style="margin-bottom:32px;">
+        <button class="btn btn-secondary btn-sm" onclick="goTo(1)" style="flex-shrink:0;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="results-search-input">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" value="Shopify webhook integration plugin" id="emptyInput"/>
+        </div>
+        <button class="btn btn-primary" style="flex-shrink:0;">Search</button>
+        <button class="btn btn-secondary" style="flex-shrink:0;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filters
+        </button>
+      </div>
+
+      <div class="no-results-layout">
+        <!-- Illustration -->
+        <div class="no-results-illustration">
+          <svg width="140" height="120" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background circle -->
+            <circle cx="70" cy="60" r="56" fill="#f5f5f5"/>
+            <!-- Magnifying glass -->
+            <circle cx="60" cy="52" r="26" stroke="#e6e6e6" stroke-width="6" fill="#fff"/>
+            <circle cx="60" cy="52" r="18" stroke="#b1b1b1" stroke-width="2" fill="#f9f9f9"/>
+            <line x1="79" y1="71" x2="96" y2="88" stroke="#b1b1b1" stroke-width="7" stroke-linecap="round"/>
+            <!-- Question marks -->
+            <text x="53" y="57" font-family="Inter,sans-serif" font-size="20" font-weight="700" fill="#e6e6e6">?</text>
+            <!-- Small dots scattered -->
+            <circle cx="28" cy="25" r="4" fill="#e6e6e6"/>
+            <circle cx="112" cy="30" r="3" fill="#e6e6e6"/>
+            <circle cx="108" cy="88" r="5" fill="#e6e6e6"/>
+            <circle cx="22" cy="88" r="3" fill="#e6e6e6"/>
+          </svg>
+        </div>
+
+        <div class="no-results-title">No results found</div>
+        <div class="no-results-sub">
+          We couldn't find anything for <span class="no-results-query">"Shopify webhook integration plugin"</span> in your GoKwik account.<br/>
+          This could be a spelling issue, or the content might not exist yet.
+        </div>
+
+        <!-- Try these instead chips -->
+        <div style="width:100%;text-align:left;margin-bottom:12px;">
+          <div style="font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">Try searching for</div>
+        </div>
+        <div class="try-chips">
+          <div class="try-chip" onclick="goTo(2)">Shopify integration</div>
+          <div class="try-chip" onclick="goTo(2)">Webhook settings</div>
+          <div class="try-chip" onclick="goTo(2)">API configuration</div>
+          <div class="try-chip" onclick="goTo(2)">Platform connect</div>
+          <div class="try-chip" onclick="goTo(2)">Integrations</div>
+          <div class="try-chip" onclick="goTo(2)">GoKwik setup</div>
+        </div>
+
+        <!-- Helpful suggestions grid -->
+        <div style="width:100%;text-align:left;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">You might be looking for</div>
+        </div>
+        <div class="suggestions-grid">
+          <div class="suggestion-card" onclick="goTo(2)">
+            <div class="sugg-card-label">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2" style="margin-right:4px;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              Platform Integrations
+            </div>
+            <div class="sugg-card-items">
+              <div class="sugg-card-item" onclick="event.stopPropagation();goTo(2)">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                Shopify storefront setup
+              </div>
+              <div class="sugg-card-item" onclick="event.stopPropagation();goTo(2)">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                WooCommerce plugin guide
+              </div>
+              <div class="sugg-card-item" onclick="event.stopPropagation();goTo(2)">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                Custom checkout API docs
+              </div>
+            </div>
+          </div>
+
+          <div class="suggestion-card" onclick="goTo(2)">
+            <div class="sugg-card-label">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2" style="margin-right:4px;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/></svg>
+              Settings & Config
+            </div>
+            <div class="sugg-card-items">
+              <div class="sugg-card-item" onclick="event.stopPropagation();goTo(2)">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                Webhook event settings
+              </div>
+              <div class="sugg-card-item" onclick="event.stopPropagation();goTo(2)">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                API key management
+              </div>
+              <div class="sugg-card-item" onclick="event.stopPropagation();goTo(2)">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                Notification preferences
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent history fallback -->
+        <div class="recent-fallback">
+          <div class="rfb-title">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" style="margin-right:5px;"><polyline points="3 12 5 12 12 3 19 12 21 12"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+            Recent searches you can continue from
+          </div>
+          <div class="rfb-list">
+            <div class="rfb-item" onclick="goTo(2)">
+              <div style="width:24px;height:24px;border-radius:5px;background:var(--bg-subtle);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <span class="rfb-lbl">COD high-value orders</span>
+              <span class="rfb-tag"><span class="tag tag-orange" style="font-size:10px;padding:1px 6px;">284 results</span></span>
+            </div>
+            <div class="rfb-item" onclick="goTo(2)">
+              <div style="width:24px;height:24px;border-radius:5px;background:var(--bg-subtle);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <span class="rfb-lbl">Smart OTP feature setup</span>
+              <span class="rfb-tag"><span class="tag tag-green" style="font-size:10px;padding:1px 6px;">4 results</span></span>
+            </div>
+            <div class="rfb-item" onclick="goTo(2)">
+              <div style="width:24px;height:24px;border-radius:5px;background:var(--bg-subtle);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <span class="rfb-lbl">Bangalore customer segment</span>
+              <span class="rfb-tag"><span class="tag tag-blue" style="font-size:10px;padding:1px 6px;">62 results</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact CTA -->
+        <div style="background:var(--brand-light);border:1px solid var(--brand-border);border-radius:8px;padding:16px 20px;width:100%;display:flex;align-items:center;gap:14px;margin-top:4px;">
+          <div style="width:36px;height:36px;border-radius:8px;background:var(--brand);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;color:var(--brand);margin-bottom:2px;">Can't find what you need?</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Your GoKwik account manager can help set up custom integrations and configurations.</div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="flex-shrink:0;">Talk to Support</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- NAVIGATOR -->
+<div class="nav-float">
+  <span class="nfl">SCREENS</span>
+  <button class="nfb on" id="nf-1" onclick="goTo(1)">1 · Entry</button>
+  <button class="nfb" id="nf-2" onclick="goTo(2)">2 · Results</button>
+  <button class="nfb" id="nf-3" onclick="goTo(3)">3 · Filters</button>
+  <button class="nfb" id="nf-4" onclick="goTo(4)">4 · Empty State</button>
+</div>
+
+<script>
+/* ── NAVIGATION ─────────────────── */
+function goTo(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('nf-'+i).classList.toggle('on', i===n);
+  });
+  window.scrollTo(0,0);
+}
+
+/* ── SIDEBAR CLONE ──────────────── */
+function cloneNav(id){
+  const tpl = document.getElementById('sidebar-tpl').content.cloneNode(true);
+  document.getElementById(id).appendChild(tpl);
+}
+cloneNav('s1-nav'); cloneNav('s2-nav'); cloneNav('s3-nav'); cloneNav('s4-nav');
+
+/* ── SEARCH DROPDOWN ────────────── */
+function showDrop(){
+  document.getElementById('heroDropdown').classList.add('visible');
+}
+function hideDrop(){
+  setTimeout(()=>document.getElementById('heroDropdown').classList.remove('visible'), 180);
+}
+function handleHeroInput(v){
+  if(v.trim()) document.getElementById('heroDropdown').classList.add('visible');
+}
+function selectSugg(text){
+  document.getElementById('heroInput').value = text;
+  goTo(2);
+}
+
+/* ── ACCORDION ──────────────────── */
+function toggleAcc(head){
+  const body = head.nextElementSibling;
+  const arrow = head.querySelector('.fac-arrow');
+  const collapsed = body.classList.toggle('collapsed');
+  arrow.style.transform = collapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+}
+
+/* ── CHECKBOX ───────────────────── */
+function toggleCb(row){
+  row.classList.toggle('checked');
+  const box = row.querySelector('.cb-box');
+  if(row.classList.contains('checked')){
+    box.innerHTML='<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  } else {
+    box.innerHTML='';
+  }
+}
+
+/* ── RADIO ──────────────────────── */
+function selectRadio(row){
+  row.closest('.radio-group-inline').querySelectorAll('.radio-row')
+    .forEach(r=>r.classList.remove('selected'));
+  row.classList.add('selected');
+}
+
+/* ── RESET ──────────────────────── */
+function resetFilters(){
+  document.querySelectorAll('.checkbox-row.checked').forEach(r=>{
+    r.classList.remove('checked');
+    r.querySelector('.cb-box').innerHTML='';
+  });
+  document.querySelectorAll('.radio-row.selected').forEach(r=>r.classList.remove('selected'));
+}
+
+/* ── INIT ───────────────────────── */
+goTo(1);
+</script>
+</body>
+</html>
